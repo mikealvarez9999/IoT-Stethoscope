@@ -3,8 +3,8 @@
 ## Summary of Changes
 
 1. **Hardware Wiring & Assembly Guide** ([wiring_and_circuit.md](./wiring_and_circuit.md))
-   - Documented the full **MAX4466 -> 10k/10k Divider -> LM386 (~50x gain) -> Passive Low-Pass Filter -> 1.65V Bias -> ESP32 `GPIO 34`** circuit using the available component kit.
-   - Corrected the reference schematic for the hardware used: omitted `R1` (not needed for the MAX4466 breakout module) and added a `10k + 10k` voltage divider at `GPIO 34` to center the AC-coupled LM386 output at `1.65V` (`ADC ~2048`).
+   - Documented the full **MAX4466 -> C1 (10uF) -> 10k/10k Divider -> LM386 (~50x gain) -> 1k/100pF (101) RF Bypass -> 1.65V Bias -> ESP32 `GPIO 34`** circuit using the actual components on the breadboard.
+   - Corrected the reference schematic for the hardware used: omitted `R1` (not needed for the MAX4466 breakout module), replaced `C1` (`101` / `100pF`, which blocked audio frequencies) with a **`10uF` electrolytic capacitor** (`+` on `MAX4466 OUT`), and added a `10k + 10k` voltage divider at `GPIO 34` to center the AC-coupled LM386 output at `1.65V` (`ADC ~2048`).
    - Replaced the loose 3-pin trimpot with a fixed `10k + 10k` resistor divider (`R_div1`, `R_div2`) for reliable breadboard contact.
    - Configured the LM386 for medium-high **~50x gain** using `C2 (10uF)` in series with a `1k ohm` resistor between Pins 1 and 8 (avoiding the 200x saturation clipping seen earlier).
    - Added power distribution instructions (2S 18650 + 5V buck converter + USB safety warning).
@@ -16,7 +16,7 @@
    - Hosts a Wi-Fi Access Point (`IoT-Stethoscope`, password `stethoscope`, URL `http://192.168.4.1`) with an embedded HTML5/JS dashboard featuring a live PCG waveform, BPM/RMS readouts, display gain slider, and in-browser `.wav` recording and playback.
 
 3. **Full Project Documentation & GitHub Pages Site** ([documentation.md](./documentation.md) | [index.html](./index.html))
-   - Added a beginner-friendly guide covering the introduction, system overview, actual components used, circuit diagram, pinout tables, build methodology, usage guide, and honest notes on the taped chestpiece acoustic seal and microphone noise limitations.
+   - Added a student replication manual covering the system overview, exact components used, Cirkit-style circuit diagram, pinout tables, build & flashing procedure, operating guide, and honest notes on the taped chestpiece acoustic seal and microphone noise limitations.
 
 4. **Offline Serial-to-WAV Tool** ([pcg_monitor.py](../tools/pcg_monitor.py))
    - Added a Python CLI utility to log Serial Plotter samples and export `.wav` files during USB breadboard debugging.

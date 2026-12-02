@@ -33,16 +33,16 @@ The device turns a standard mechanical stethoscope into a wireless heartbeat mon
 ### Capacitors
 | Value | Qty | Placement & Purpose |
 |---|---|---|
-| **`100nF` ceramic** | 2 | **`C1`:** AC-couples `MAX4466 OUT` into the input divider. **`C_lpf`:** Shunts high-frequency hiss to `GND` at `GPIO 34`. |
-| **`47nF` ceramic** | 1 | **`C5`:** In series with `10 ohm` on LM386 Pin 5 (Zobel stability network to stop oscillation). |
-| **`10uF 25V` electrolytic** | 2 | **`C2`:** In series with `1k` across LM386 Pins 1 & 8 (~50x gain). **`C3`:** Pin 7 (`BYPASS`) to `GND` for amplifier stability. |
-| **`100uF 50V` electrolytic** | 1 | **`C4`:** Blocks the `~2.5V` DC offset at LM386 Pin 5 before the ADC filter stage. |
+| **`100pF` (`101`) ceramic** | 1 | **`C_lpf`:** Shunts RF/high-frequency noise to `GND` at `GPIO 34` (the ESP32 software handles the `25-150 Hz` audio filter). |
+| **`47nF` (`473`) ceramic** | 1 | **`C5`:** In series with `10 ohm` on LM386 Pin 5 (Zobel stability network to stop oscillation). |
+| **`10uF 25V` electrolytic** | 3 | **`C1`:** AC-couples `MAX4466 OUT` (`+` leg) into the `10k/10k` divider (`-` leg). **`C2`:** In series with `1k` across LM386 Pins 1 & 8 (~50x gain). **`C3`:** Pin 7 (`BYPASS`) to `GND` for amplifier stability. |
+| **`100uF 50V` electrolytic** | 1 | **`C4`:** Blocks the `~2.5V` DC offset at LM386 Pin 5 before the ADC conditioning stage. |
 
 ### Resistors
 | Value | Qty | Placement & Purpose |
 |---|---|---|
 | **`10k ohm`** | 4 | **`R_div1` & `R_div2` (2 pcs):** 50% input divider before LM386 Pin 3 (replaces the loose 3-pin trimpot). **`R_bias1` & `R_bias2` (2 pcs):** Centers the signal at `1.65V` on `GPIO 34`. |
-| **`1k ohm`** | 2 | **`R_gain`:** In series with `C2 (10uF)` between LM386 Pins 1 & 8. **`R_lpf`:** Forms an RC low-pass filter (`fc ~ 1.59 kHz`) with `C_lpf` into `GPIO 34`. |
+| **`1k ohm`** | 2 | **`R_gain`:** In series with `C2 (10uF)` between LM386 Pins 1 & 8. **`R_lpf`:** Limits current and pairs with `C_lpf` into `GPIO 34`. |
 | **`10 ohm`** | 1 | **`R3`:** In series with `C5 (47nF)` to `GND` on LM386 Pin 5. |
 
 ---
@@ -59,9 +59,9 @@ The device turns a standard mechanical stethoscope into a wireless heartbeat mon
 
 [ESP32 3V3 Pin] ------(+3.3V)--> MAX4466 VCC
                                  MAX4466 GND --> Common GND
-                                 MAX4466 OUT --> C1 (100nF) --> R_div1 (10k) --+--> LM386 Pin 3 (+IN)
-                                                                               |
-                                                                R_div2 (10k) --+--> Common GND
+                                 MAX4466 OUT --> C1 (10uF, + on OUT) --> R_div1 (10k) --+--> LM386 Pin 3 (+IN)
+                                                                                       |
+                                                                        R_div2 (10k) --+--> Common GND
 
 LM386 Pin 1 & 8 : C2 (10uF, + on Pin 1) + R_gain (1k ohm) in series      [~50x Gain]
 LM386 Pin 2 (-IN): Common GND
@@ -70,7 +70,7 @@ LM386 Pin 7 (BYP): C3 (10uF, + on Pin 7) --> Common GND
 LM386 Pin 5 (OUT): +--> C5 (47nF) --> R3 (10 ohm) --> Common GND         [Zobel]
                    +--> C4 (100uF, + on Pin 5) --> R_lpf (1k ohm) --> ESP32 GPIO 34
                                                                            |
-                                                 C_lpf (100nF) --> GND ----+
+                                                 C_lpf (100pF / 101) -> GND+
                                                  R_bias1 (10k) --> 3.3V ---+  [1.65V Bias]
                                                  R_bias2 (10k) --> GND ----+
 ```
@@ -97,8 +97,8 @@ LM386 Pin 5 (OUT): +--> C5 (47nF) --> R3 (10 ohm) --> Common GND         [Zobel]
 |---|---|---|
 | MAX4466 `VCC` | `+3.3V` rail | Lower noise than the `5V` buck rail |
 | MAX4466 `GND` | `GND` rail | Common ground |
-| MAX4466 `OUT` | `C1 (100nF)` leg 1 | Raw pre-amplified audio |
-| `C1 (100nF)` leg 2 | `R_div1 (10k)` leg 1 | Blocks DC from MAX4466 |
+| MAX4466 `OUT` | `C1 (10uF)` **positive (`+`)** leg | Raw pre-amplified audio (`+1.65V` DC side) |
+| `C1 (10uF)` **negative (`-`)** leg | `R_div1 (10k)` leg 1 | Blocks DC from MAX4466 (`0V` DC side) |
 | `R_div1 (10k)` leg 2 | LM386 **Pin 3 (`+INPUT`)** | Delivers 50% signal amplitude |
 | `R_div2 (10k)` | LM386 **Pin 3** to **`GND` rail** | Completes divider and references Pin 3 |
 
@@ -129,8 +129,8 @@ Pin 4  |4   5|  Pin 5   (Zobel + 100uF + leg)
 | Component | Leg 1 | Leg 2 | Purpose |
 |---|---|---|---|
 | `C4 (100uF)` | LM386 **Pin 5 (`+`)** | Empty row (`-`) | Removes LM386 DC offset |
-| `R_lpf (1k)` | Same row as `C4 (-)` | ESP32 **`GPIO 34`** (`D34`) | RC filter resistor |
-| `C_lpf (100nF)` | ESP32 **`GPIO 34`** | **`GND` rail** | Cuts hiss above `~1.59 kHz` |
+| `R_lpf (1k)` | Same row as `C4 (-)` | ESP32 **`GPIO 34`** (`D34`) | Series protection resistor |
+| `C_lpf (100pF / 101)` | ESP32 **`GPIO 34`** | **`GND` rail** | RF/high-frequency bypass |
 | `R_bias1 (10k)` | **`+3.3V` rail** | ESP32 **`GPIO 34`** | Pulls resting voltage up toward `1.65V` |
 | `R_bias2 (10k)` | **`GND` rail** | ESP32 **`GPIO 34`** | Pulls resting voltage down toward `1.65V` |
 

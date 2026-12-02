@@ -28,9 +28,9 @@ This guide documents the complete hardware assembly using your exact component i
 
 [ESP32 3.3V] ---------(3.3V)--> MAX4466 VCC (low-noise analog rail)
                                 MAX4466 GND --> Common GND
-                                MAX4466 OUT --> C1 (100nF) --> R_div1 (10k) --+--> LM386 Pin 3 (+IN)
-                                                                              |
-                                                               R_div2 (10k) --+--> Common GND
+                                MAX4466 OUT --> C1 (10uF, + on OUT) --> R_div1 (10k) --+--> LM386 Pin 3 (+IN)
+                                                                                       |
+                                                                        R_div2 (10k) --+--> Common GND
 [LM386 Pin 2 (-IN)] --> Common GND
 [LM386 Pin 4 (GND)] --> Common GND
 [LM386 Pin 1 & 8]   --> C2 (10uF, + on Pin 1) + R_gain (1k ohm) in series (~50x gain)
@@ -39,7 +39,7 @@ This guide documents the complete hardware assembly using your exact component i
         |
         +--> C4 (100uF, + on Pin 5) --> R_lpf (1k ohm) --> ESP32 GPIO 34
                                                                |
-                                     C_lpf (100nF) --> GND ----+
+                                     C_lpf (100pF / 101) -> GND+
                                      R_bias1 (10k) --> 3.3V ---+
                                      R_bias2 (10k) --> GND ----+
 ```
@@ -66,8 +66,8 @@ This guide documents the complete hardware assembly using your exact component i
 |---|---|---|
 | MAX4466 `VCC` | `+3.3V` rail | Lower switching noise than 5V |
 | MAX4466 `GND` | `GND` rail | |
-| MAX4466 `OUT` | `C1` (`100nF` ceramic) leg 1 | Blocks DC from MAX4466 |
-| `C1` (`100nF`) leg 2 | `R_div1` (`10k ohm`) leg 1 | AC-coupled signal into divider |
+| MAX4466 `OUT` | `C1` (`10uF 25V`) **positive (+)** leg | Blocks DC from MAX4466 (`+1.65V` DC side) |
+| `C1` (`10uF 25V`) **negative (-)** leg | `R_div1` (`10k ohm`) leg 1 | AC-coupled signal into divider (`0V` DC side) |
 | `R_div1` (`10k ohm`) leg 2 | LM386 **Pin 3** (`+INPUT`) | 50% attenuation (use `15k` if clipping) |
 | `R_div2` (`10k ohm`) | LM386 **Pin 3** (`+INPUT`) to **`GND` rail** | References Pin 3 to GND (use `2k` if clipping) |
 
@@ -95,8 +95,8 @@ This guide documents the complete hardware assembly using your exact component i
 | Component | Leg 1 | Leg 2 | Purpose |
 |---|---|---|---|
 | `C4` (`100uF 50V`) | LM386 Pin 5 (`+` leg) | Node `A` (`-` leg) | Blocks LM386 2.5V DC offset |
-| `R_lpf` (`1k ohm`) | Node `A` | ESP32 `GPIO 34` | Forms RC low-pass filter (`fc ~ 1.59 kHz`) |
-| `C_lpf` (`100nF` ceramic) | ESP32 `GPIO 34` | `GND` rail | Filters high-frequency hiss |
+| `R_lpf` (`1k ohm`) | Node `A` | ESP32 `GPIO 34` | Series protection resistor |
+| `C_lpf` (`100pF` / `101` ceramic) | ESP32 `GPIO 34` | `GND` rail | RF/high-frequency bypass (software runs `25-150 Hz` filter) |
 | `R_bias1` (`10k ohm`) | `+3.3V` rail | ESP32 `GPIO 34` | Pulls `GPIO 34` up toward 1.65V |
 | `R_bias2` (`10k ohm`) | ESP32 `GPIO 34` | `GND` rail | Pulls `GPIO 34` down toward 1.65V |
 

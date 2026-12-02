@@ -670,7 +670,7 @@
             <div class="pipeline-step">
               <span class="pipeline-num">03 / CONDITION</span>
               <h3>Filter + 1.65V Centering</h3>
-              <p>Capacitor C4 removes steady voltage, a 1k+100nF filter cuts hiss, and two 10k resistors center the signal at 1.65V for ESP32 pin GPIO 34.</p>
+              <p>Capacitor C4 removes steady voltage, a 1k+100pF bypass suppresses RF noise, and two 10k resistors center the signal at 1.65V for ESP32 pin GPIO 34.</p>
             </div>
             <div class="pipeline-step">
               <span class="pipeline-num">04 / STREAM</span>
@@ -748,19 +748,19 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><code>100nF</code> Ceramic Cap</td>
-                  <td>2 pcs</td>
-                  <td><code>C1</code> passes audio out of MAX4466 while blocking DC; <code>C_lpf</code> drains high-frequency hiss at <code>GPIO 34</code>.</td>
+                  <td><code>100pF</code> (<code>101</code>) Ceramic Cap (<code>C_lpf</code>)</td>
+                  <td>1 pc</td>
+                  <td>Connects <code>GPIO 34</code> to <code>GND</code> for RF/high-frequency bypass (software runs the <code>25-150 Hz</code> audio filter).</td>
                 </tr>
                 <tr>
-                  <td><code>47nF</code> Ceramic Cap (<code>C5</code>)</td>
+                  <td><code>47nF</code> (<code>473</code>) Ceramic Cap (<code>C5</code>)</td>
                   <td>1 pc</td>
                   <td>Connects in series with <code>10 ohm</code> on LM386 Pin 5 to stop high-frequency oscillation.</td>
                 </tr>
                 <tr>
                   <td><code>10uF 25V</code> Electrolytic Cap</td>
-                  <td>2 pcs</td>
-                  <td><code>C2</code> pairs with <code>1k</code> across Pins 1 &amp; 8 (~50x gain); <code>C3</code> stabilizes Pin 7 (<code>BYPASS</code>) to ground.</td>
+                  <td>3 pcs</td>
+                  <td><code>C1</code> (+ on <code>MAX4466 OUT</code>) passes audio while blocking DC; <code>C2</code> + <code>1k</code> sets ~50x gain; <code>C3</code> stabilizes Pin 7 (<code>BYPASS</code>) to ground.</td>
                 </tr>
                 <tr>
                   <td><code>100uF 50V</code> Electrolytic Cap (<code>C4</code>)</td>
@@ -775,7 +775,7 @@
                 <tr>
                   <td><code>1k ohm</code> Resistor</td>
                   <td>2 pcs</td>
-                  <td><code>R_gain</code> goes in series with <code>C2</code> between Pins 1 &amp; 8; <code>R_lpf</code> forms the hiss filter with <code>C_lpf</code>.</td>
+                  <td><code>R_gain</code> goes in series with <code>C2</code> between Pins 1 &amp; 8; <code>R_lpf</code> limits current and pairs with <code>C_lpf</code> into <code>GPIO 34</code>.</td>
                 </tr>
                 <tr>
                   <td><code>10 ohm</code> Resistor (<code>R3</code>)</td>
@@ -965,16 +965,17 @@
               <line x1="224" y1="446" x2="224" y2="568" stroke="#0f172a" stroke-width="2.4"/>
               <circle cx="224" cy="568" r="3.5" fill="#0f172a"/>
 
-              <!-- ================= STAGE 1: C1 (100nF) & 10k/10k DIVIDER ================= -->
+              <!-- ================= STAGE 1: C1 (10uF) & 10k/10k DIVIDER ================= -->
 
-              <!-- MAX4466 OUT -> C1 (100nF) -> R_div1 (10k) -> N2 (392, 440) -> LM386 Pin 3 -->
-              <line x1="188" y1="440" x2="250" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
-              <!-- Ceramic Cap C1 (100nF) -->
-              <circle cx="264" cy="440" r="13" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
-              <text x="264" y="444" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">104</text>
-              <text x="264" y="420" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">C1 100nF</text>
+              <!-- MAX4466 OUT -> C1 (10uF, + left) -> R_div1 (10k) -> N2 (392, 440) -> LM386 Pin 3 -->
+              <line x1="188" y1="440" x2="242" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
+              <!-- Electrolytic Cap C1 (10uF, + left toward MAX4466 OUT) -->
+              <rect x="242" y="427" width="44" height="26" rx="4" fill="#0f172a" stroke="#020617" stroke-width="1"/>
+              <rect x="274" y="427" width="8" height="26" fill="#cbd5e1"/>
+              <text x="251" y="444" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">+</text>
+              <text x="264" y="418" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">C1 10uF</text>
 
-              <line x1="277" y1="440" x2="310" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
+              <line x1="286" y1="440" x2="310" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
               <!-- Resistor R_div1 (10k: Brown, Black, Orange, Gold) -->
               <rect x="310" y="432" width="52" height="16" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
               <rect x="317" y="432" width="5" height="16" fill="#78350f"/>
@@ -1116,11 +1117,11 @@
               <polyline points="784,382 784,324 706,324 706,184" fill="none" stroke="#ea580c" stroke-width="2.4"/>
               <circle cx="706" cy="184" r="4" fill="#ea580c"/>
 
-              <!-- C_lpf (100nF) Down from (784, 476) to GND (784, 568) -->
+              <!-- C_lpf (100pF / 101) Down from (784, 476) to GND (784, 568) -->
               <line x1="784" y1="476" x2="784" y2="506" stroke="#1d4ed8" stroke-width="2.4"/>
               <circle cx="784" cy="519" r="13" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
-              <text x="784" y="523" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">104</text>
-              <text x="766" y="523" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600" text-anchor="end">C_lpf 100nF</text>
+              <text x="784" y="523" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">101</text>
+              <text x="766" y="523" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600" text-anchor="end">C_lpf 100pF</text>
               <line x1="784" y1="532" x2="784" y2="568" stroke="#0f172a" stroke-width="2.4"/>
               <circle cx="784" cy="568" r="3.5" fill="#0f172a"/>
 
@@ -1242,7 +1243,7 @@
                 <tr>
                   <td><strong>Stage 1</strong></td>
                   <td>MAX4466 <code>OUT</code></td>
-                  <td><code>C1 (100nF)</code> -&gt; <code>10k (R_div1)</code> -&gt; LM386 Pin 3</td>
+                  <td><code>C1 (10uF, + on OUT)</code> -&gt; <code>10k (R_div1)</code> -&gt; LM386 Pin 3</td>
                   <td>Also add <code>10k (R_div2)</code> from Pin 3 to <code>GND</code></td>
                 </tr>
                 <tr>
@@ -1273,13 +1274,13 @@
                   <td><strong>Stage 3</strong></td>
                   <td>LM386 Pin 5 (Audio)</td>
                   <td><code>C4 (100uF, + on Pin 5)</code> -&gt; <code>1k (R_lpf)</code> -&gt; ESP32 <code>GPIO 34</code></td>
-                  <td>Removes DC offset &amp; softens hiss</td>
+                  <td>Removes DC offset &amp; limits current</td>
                 </tr>
                 <tr>
                   <td><strong>Stage 3</strong></td>
                   <td>ESP32 <code>GPIO 34</code></td>
-                  <td><code>C_lpf (100nF)</code> to <code>GND</code>, <code>10k</code> to <code>3.3V</code>, <code>10k</code> to <code>GND</code></td>
-                  <td>Low-pass filter &amp; <code>1.65V</code> center bias</td>
+                  <td><code>C_lpf (100pF / 101)</code> to <code>GND</code>, <code>10k</code> to <code>3.3V</code>, <code>10k</code> to <code>GND</code></td>
+                  <td>RF bypass &amp; <code>1.65V</code> center bias</td>
                 </tr>
               </tbody>
             </table>
@@ -1293,7 +1294,7 @@
               <strong>Verify Power Rails First:</strong> Hook the 2S battery holder to the buck converter alone and check with a multimeter that <code>OUT+</code> reads <code>5.0V</code> before inserting the ESP32 or LM386.
             </li>
             <li>
-              <strong>Wire the Breadboard:</strong> Place the LM386 across the center divider notch-up and wire Stages 1 to 3. Check polarity on all three electrolytic capacitors (<code>10uF</code> and <code>100uF</code>): the white/grey striped side with the shorter leg is always negative (<code>-</code>).
+              <strong>Wire the Breadboard:</strong> Place the LM386 across the center divider notch-up and wire Stages 1 to 3. Check polarity on all four electrolytic capacitors (<code>C1</code>, <code>C2</code>, <code>C3</code>, and <code>C4</code>): the white/grey striped side with the shorter leg is always negative (<code>-</code>).
             </li>
             <li>
               <strong>Couple the Stethoscope Chestpiece:</strong> Shorten the rubber tubing near the chestpiece, align the opening over the black felt face of the MAX4466 (leaving a tiny air pocket so tape does not crush the felt), and wrap tape tightly around the perimeter. If your chestpiece is dual-sided, rotate the metal stem so the <strong>flat diaphragm side</strong> is open.
