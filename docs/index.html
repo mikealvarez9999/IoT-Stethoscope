@@ -3,914 +3,1113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IoT-Based Stethoscope | Full Project Documentation</title>
+  <title>ESP32 IoT Stethoscope: Student Replication Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111a2e;
-      --surface-2: #17233c;
-      --border: #253659;
-      --text: #e6edf7;
-      --muted: #9fb0cc;
-      --accent: #38bdf8;
-      --heart: #fb7185;
-      --green: #34d399;
-      --warn: #fbbf24;
-      --warn-bg: rgba(251, 191, 36, 0.09);
-      --danger-bg: rgba(251, 113, 133, 0.1);
-      --info-bg: rgba(56, 189, 248, 0.09);
-      --ok-bg: rgba(52, 211, 153, 0.09);
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --ink: #0f172a;
+      --ink-body: #1e293b;
+      --ink-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --warn-border: #b45309;
+      --warn-bg: #fffbeb;
+      --danger-border: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok-border: #047857;
+      --ok-bg: #ecfdf5;
+      --radius: 2px;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     html {
       scroll-behavior: smooth;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.7;
+      color: var(--ink-body);
+      font-family: var(--font-sans);
       font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--ink);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-weight: 600;
+      z-index: 100;
+    }
+
+    .skip-link:focus {
+      left: 16px;
+      top: 12px;
     }
 
     a {
       color: var(--accent);
-      text-decoration: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
     }
 
     a:hover {
-      text-decoration: underline;
+      color: var(--accent-hover);
+      text-decoration-thickness: 2px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    code,
+    pre,
+    .mono {
+      font-family: var(--font-mono);
     }
 
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: #1b2844;
-      color: #bae6fd;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.9em;
+      font-size: 0.875em;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border-light);
+      padding: 1px 5px;
+      border-radius: var(--radius);
+      overflow-wrap: anywhere;
     }
 
     pre {
-      background: #070c17;
+      background: var(--surface);
+      color: var(--ink);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius);
       padding: 14px 16px;
       overflow-x: auto;
-      margin: 14px 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      margin: 14px 0 18px;
     }
 
-    .topbar {
-      background: rgba(17, 26, 46, 0.92);
-      backdrop-filter: blur(8px);
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top navigation bar */
+    .site-header {
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 20;
     }
 
-    .topbar-inner {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 14px 20px;
+    .header-inner {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      min-height: 60px;
+      gap: 12px 24px;
+      padding: 8px 0;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .site-title {
       font-weight: 700;
-      font-size: 1.1rem;
-      color: #fff;
+      font-size: 1rem;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      text-decoration: none;
     }
 
-    .pulse-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--heart);
-      box-shadow: 0 0 10px var(--heart);
-      display: inline-block;
+    .site-title:hover {
+      color: var(--accent);
+      text-decoration: none;
     }
 
-    .top-links {
+    .top-nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      font-size: 0.9rem;
+      gap: 6px 18px;
+      align-items: center;
     }
 
-    .layout {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
+    .top-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-body);
+      text-decoration: none;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .top-nav a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Two-column Swiss layout */
+    .page-grid {
       display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 32px;
+      grid-template-columns: 220px 1fr;
+      gap: 48px;
+      padding: 36px 0 72px;
       align-items: start;
     }
 
-    .sidebar {
+    .toc {
       position: sticky;
-      top: 76px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      top: 84px;
+      border-right: 1px solid var(--border-light);
+      padding-right: 18px;
+      min-width: 0;
     }
 
-    .sidebar h2 {
+    .toc-label {
+      font-family: var(--font-mono);
       font-size: 0.78rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
     }
 
-    .sidebar ul {
+    .toc ol {
       list-style: none;
+      margin: 0;
+      padding: 0;
     }
 
-    .sidebar li {
-      margin-bottom: 6px;
+    .toc li {
+      margin-bottom: 2px;
     }
 
-    .sidebar a {
+    .toc a {
       display: block;
-      padding: 5px 8px;
-      border-radius: 6px;
-      color: var(--muted);
-      font-size: 0.92rem;
+      padding: 7px 8px;
+      min-height: 36px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
     }
 
-    .sidebar a:hover {
-      background: var(--surface-2);
-      color: #fff;
-      text-decoration: none;
+    .toc a:hover {
+      color: var(--ink);
+      background: var(--surface);
+      border-left-color: var(--accent);
     }
 
     main {
       min-width: 0;
+      max-width: 780px;
+      width: 100%;
     }
 
-    .hero {
-      background: linear-gradient(135deg, #13203b 0%, #0f172a 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      margin-bottom: 28px;
-    }
-
-    .hero h1 {
-      font-size: 2rem;
-      line-height: 1.25;
-      margin-bottom: 10px;
-      color: #fff;
-    }
-
-    .hero p {
-      color: var(--muted);
-      font-size: 1.04rem;
-      margin-bottom: 16px;
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.84rem;
-      color: #cbd5e1;
-    }
-
-    section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px 26px;
-      margin-bottom: 22px;
-    }
-
-    section h2 {
-      font-size: 1.4rem;
-      color: #fff;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
+    /* Masthead */
+    .masthead {
+      padding-bottom: 28px;
       border-bottom: 1px solid var(--border);
     }
 
-    section h3 {
-      font-size: 1.08rem;
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
       color: var(--accent);
-      margin-top: 18px;
-      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 2.6vw, 2.3rem);
+      line-height: 1.2;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+    }
+
+    .lede {
+      margin: 0 0 22px;
+      font-size: 1.05rem;
+      color: var(--ink-body);
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .spec-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .spec-cell:last-child {
+      border-right: none;
+    }
+
+    .spec-key {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .spec-val {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sections */
+    section {
+      padding: 36px 0 8px;
+      border-bottom: 1px solid var(--border-light);
+      scroll-margin-top: 76px;
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.375rem;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--ink);
     }
 
     p {
-      margin-bottom: 12px;
-      color: var(--text);
+      margin: 0 0 14px;
     }
 
-    ul, ol {
+    ul,
+    ol {
+      margin: 0 0 16px;
       padding-left: 22px;
-      margin-bottom: 14px;
+      max-width: 100%;
     }
 
     li {
-      margin-bottom: 7px;
+      margin-bottom: 8px;
+      min-width: 0;
+      max-width: 100%;
     }
 
-    .steps-grid {
+    /* Step Strip */
+    .pipeline-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 14px 0 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 16px 0 20px;
     }
 
-    .step-card {
-      background: var(--surface-2);
+    .pipeline-step {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      background: var(--surface);
+      padding: 16px;
+      border-radius: var(--radius);
     }
 
-    .step-num {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.16);
+    .pipeline-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
       color: var(--accent);
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 2px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      display: block;
     }
 
-    .step-card h4 {
+    .pipeline-step h3 {
+      margin: 0 0 6px;
       font-size: 1rem;
-      margin-bottom: 6px;
-      color: #fff;
     }
 
-    .step-card p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 0;
+    .pipeline-step p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--ink-body);
     }
 
-    .callout {
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin: 14px 0;
+    /* Callouts */
+    .note {
+      border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      background: var(--info-bg);
+      background: var(--surface);
+      padding: 14px 16px;
+      margin: 16px 0 20px;
+      border-radius: var(--radius);
     }
 
-    .callout.warn {
-      border-left-color: var(--warn);
+    .note.warn {
+      border-color: #fcd34d;
+      border-left-color: var(--warn-border);
       background: var(--warn-bg);
     }
 
-    .callout.danger {
-      border-left-color: var(--heart);
+    .note.danger {
+      border-color: #fca5a5;
+      border-left-color: var(--danger-border);
       background: var(--danger-bg);
     }
 
-    .callout.ok {
-      border-left-color: var(--green);
+    .note.ok {
+      border-color: #6ee7b7;
+      border-left-color: var(--ok-border);
       background: var(--ok-bg);
     }
 
-    .callout strong.title {
+    .note-title {
       display: block;
-      margin-bottom: 4px;
-      color: #fff;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
     }
 
+    .note p:last-child,
+    .note ul:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Tables */
     .table-wrap {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
-      margin: 12px 0 16px;
+      margin: 12px 0 22px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.93rem;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg);
     }
 
-    th, td {
+    th,
+    td {
       text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
       vertical-align: top;
     }
 
     th {
-      background: var(--surface-2);
-      color: #fff;
+      background: var(--surface);
+      color: var(--ink);
       font-weight: 600;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    tr:last-child td {
+    .nowrap-col-2 th:nth-child(2),
+    .nowrap-col-2 td:nth-child(2),
+    .nowrap-col-1 th:first-child,
+    .nowrap-col-1 td:first-child {
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: var(--surface);
+    }
+
+    tbody tr:last-child td {
       border-bottom: none;
     }
 
-    .svg-card {
-      background: #070c17;
+    /* SVG Figures (no caption underneath) */
+    .diagram-frame {
+      width: 100%;
+      max-width: 100%;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin: 14px 0;
+      background: var(--surface);
+      padding: 16px;
+      margin: 14px 0 22px;
       overflow-x: auto;
+      border-radius: var(--radius);
     }
 
-    .svg-card svg {
+    .diagram-frame svg {
       display: block;
+      width: 100%;
       max-width: 100%;
       height: auto;
       margin: 0 auto;
     }
 
-    .caption {
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 8px;
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-top: 24px;
-    }
-
-    @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
+    @media (max-width: 860px) {
+      .site-header {
         position: static;
       }
-      .hero h1 {
-        font-size: 1.6rem;
+
+      .page-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 20px;
+      }
+
+      .toc {
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding-right: 0;
+        padding-bottom: 16px;
+      }
+
+      .toc ol {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 12px;
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .spec-cell {
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .spec-cell:nth-child(2n) {
+        border-right: none;
+      }
+
+      .spec-cell:nth-last-child(-n+2) {
+        border-bottom: none;
+      }
+
+      .pipeline-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        padding: 0 16px;
+      }
+
+      .toc ol,
+      .spec-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .spec-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .spec-cell:last-child {
+        border-bottom: none;
+      }
+
+      th {
+        white-space: normal;
+      }
+
+      th,
+      td {
+        padding: 8px 10px;
+        font-size: 0.875rem;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="pulse-dot"></span>
-        <span>IoT-Based Stethoscope</span>
-      </div>
-      <nav class="top-links">
-        <a href="./wiring_and_circuit.md">Wiring Sheet (.md)</a>
-        <a href="./walkthrough.md">Walkthrough (.md)</a>
-        <a href="./documentation.md">Full Docs (.md)</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="site-title" href="#top">ESP32 IoT Stethoscope</a>
+      <nav class="top-nav" aria-label="Primary links">
+        <a href="./wiring_and_circuit.md">Wiring Sheet</a>
+        <a href="./walkthrough.md">Walkthrough</a>
+        <a href="./documentation.md">Markdown Docs</a>
         <a href="https://github.com/mikealvarez9999/IoT-Stethoscope" target="_blank" rel="noopener">GitHub Repo</a>
       </nav>
     </div>
   </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <h2>Contents</h2>
-      <ul>
-        <li><a href="#intro">1. Introduction</a></li>
-        <li><a href="#what-it-is">2. What It Is</a></li>
-        <li><a href="#components">3. Components Used</a></li>
-        <li><a href="#circuit">4. Circuit Diagram</a></li>
-        <li><a href="#pinout">5. Pinout &amp; Wiring Tables</a></li>
-        <li><a href="#methodology">6. Setup Methodology</a></li>
-        <li><a href="#noise-issue">7. Mic Noise &amp; Tape Seal Note</a></li>
-        <li><a href="#how-to-use">8. How to Use</a></li>
-        <li><a href="#conclusion">9. Conclusion</a></li>
-      </ul>
-    </aside>
-
-    <main>
-      <div class="hero">
-        <h1>IoT-Based Stethoscope Project Documentation</h1>
-        <p>
-          A beginner-friendly guide to turning a regular acoustic stethoscope into a wireless digital heartbeat monitor using an ESP32, MAX4466 microphone, LM386 amplifier, and a self-hosted Wi-Fi web dashboard.
-        </p>
-        <div class="pill-row">
-          <span class="pill">ESP32-DEVKIT-V1</span>
-          <span class="pill">MAX4466 + LM386 (~50x Gain)</span>
-          <span class="pill">2000 Hz Sampling</span>
-          <span class="pill">25-150 Hz Bandpass Filter</span>
-          <span class="pill">Live Waveform + BPM + WAV Recorder</span>
-        </div>
-      </div>
-
-      <section id="intro">
-        <h2>1. Introduction</h2>
-        <p>
-          A traditional doctor's stethoscope works well for quick checkups, but it has clear everyday limits: only <strong>one person</strong> can listen at a time through the earpieces, you <strong>cannot see</strong> the shape of the heartbeat, and you <strong>cannot save or replay</strong> the sound later.
-        </p>
-        <p>
-          This project turns an ordinary physical stethoscope into a <strong>wireless digital IoT (Internet of Things) Stethoscope</strong>. By placing a sensitive microphone behind the stethoscope chestpiece and connecting it to an <strong>ESP32 mini-computer</strong>, the device picks up faint chest vibrations, cleans away unwanted noise, calculates your <strong>Beats Per Minute (BPM)</strong>, and streams the live waveform over Wi-Fi straight to any phone or laptop browser.
-        </p>
-      </section>
-
-      <section id="what-it-is">
-        <h2>2. What Is It and How Does It Work?</h2>
-        <p>
-          Even though it combines electronics and software, the idea is very simple. Sound travels through four easy steps from your chest to your screen:
-        </p>
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">Step 1</span>
-            <h4>Sound Pickup</h4>
-            <p>The stethoscope chestpiece gathers your "lub-dub" heartbeat vibrations and channels them onto the MAX4466 microphone board, which turns sound into tiny electrical ripples.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">Step 2</span>
-            <h4>Signal Boosting</h4>
-            <p>Heartbeat signals are very faint. The LM386 audio amplifier chip boosts those tiny ripples roughly 50 times stronger so they are easy to measure.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">Step 3</span>
-            <h4>Cleaning &amp; Counting</h4>
-            <p>The ESP32 reads the signal 2,000 times per second, removes low rumble and high hiss using software filters, and measures the time between beats to estimate BPM.</p>
-          </div>
-          <div class="step-card">
-            <span class="step-num">Step 4</span>
-            <h4>Wireless Webpage</h4>
-            <p>The ESP32 creates its own Wi-Fi hotspot (<code>IoT-Stethoscope</code>). Any browser opening <code>http://192.168.4.1</code> displays the live graph and lets you record <code>.wav</code> audio.</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="components">
-        <h2>3. Components Actually Used</h2>
-        <p>
-          Here is every part actually wired onto the final working breadboard, explained in plain language without unnecessary jargon.
-        </p>
-
-        <h3>Main Electronics &amp; Power</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Component</th>
-                <th>Qty</th>
-                <th>Plain-English Role</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>ESP32-DEVKIT-V1</strong></td>
-                <td>1 pc</td>
-                <td>The main brain. Reads the audio signal on pin <code>GPIO 34</code>, filters noise, counts BPM, and hosts the Wi-Fi webpage.</td>
-              </tr>
-              <tr>
-                <td><strong>MAX4466 Microphone Module</strong></td>
-                <td>1 pc</td>
-                <td>Purple sensor board with a built-in microphone and pre-amplifier (plus a tiny screw on the back to adjust sensitivity).</td>
-              </tr>
-              <tr>
-                <td><strong>LM386 Amplifier IC</strong></td>
-                <td>1 pc</td>
-                <td>8-pin audio chip that boosts the microphone's weak heartbeat signal ~50x stronger.</td>
-              </tr>
-              <tr>
-                <td><strong>2S 18650 Battery Holder (+ 2x 3.7V cells)</strong></td>
-                <td>1 pc</td>
-                <td>Supplies ~7.4V to 8.4V portable battery power so you do not need to stay plugged into a wall or laptop.</td>
-              </tr>
-              <tr>
-                <td><strong>5V Buck Converter</strong></td>
-                <td>1 pc</td>
-                <td>Safely lowers the 7.4V-8.4V battery voltage down to a steady <code>5.0V</code> for the ESP32 and LM386 chip.</td>
-              </tr>
-              <tr>
-                <td><strong>Physical Stethoscope</strong></td>
-                <td>1 pc</td>
-                <td>The chestpiece gathers acoustic vibrations from the chest and focuses them onto the microphone.</td>
-              </tr>
-              <tr>
-                <td><strong>Breadboard &amp; Jumper Wires</strong></td>
-                <td>1 set</td>
-                <td>Connects all parts cleanly without soldering.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Capacitors &amp; Resistors Used</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Part &amp; Value</th>
-                <th>Qty</th>
-                <th>Where Used &amp; Why</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>0.1uF</code> Ceramic Cap</td>
-                <td>2 pcs</td>
-                <td><strong>#1 (<code>C1</code>):</strong> Lets AC heartbeat waves leave the mic while blocking steady voltage. <strong>#2 (<code>C_lpf</code>):</strong> Drains high-pitched hiss to ground at <code>GPIO 34</code>.</td>
-              </tr>
-              <tr>
-                <td><code>47nF</code> Ceramic Cap (<code>C5</code>)</td>
-                <td>1 pc</td>
-                <td>Pairs with the <code>10 ohm</code> resistor on LM386 Pin 5 to keep the amplifier from buzzing or oscillating.</td>
-              </tr>
-              <tr>
-                <td><code>10uF 25V</code> Electrolytic Cap</td>
-                <td>2 pcs</td>
-                <td><strong>#1 (<code>C2</code>):</strong> Connects in series with a <code>1k</code> resistor across LM386 Pins 1 &amp; 8 for ~50x gain. <strong>#2 (<code>C3</code>):</strong> Keeps LM386 Pin 7 calm and stable.</td>
-              </tr>
-              <tr>
-                <td><code>100uF 50V</code> Electrolytic Cap (<code>C4</code>)</td>
-                <td>1 pc</td>
-                <td>Blocks the steady <code>2.5V</code> resting voltage coming out of LM386 Pin 5, passing only the pure up-and-down audio wave.</td>
-              </tr>
-              <tr>
-                <td><code>10k ohm</code> Resistor</td>
-                <td>4 pcs</td>
-                <td><strong>2 pcs (<code>R_div1</code>, <code>R_div2</code>):</strong> Cut mic volume in half cleanly (replacing the loose trimpot). <strong>2 pcs (<code>R_bias1</code>, <code>R_bias2</code>):</strong> Center the signal at <code>1.65V</code> on <code>GPIO 34</code>.</td>
-              </tr>
-              <tr>
-                <td><code>1k ohm</code> Resistor</td>
-                <td>2 pcs</td>
-                <td><strong>#1 (<code>R_gain</code>):</strong> In series with <code>C2</code> across LM386 Pins 1 &amp; 8 (~50x gain). <strong>#2 (<code>R_lpf</code>):</strong> Forms a hiss filter with <code>C_lpf</code> before <code>GPIO 34</code>.</td>
-              </tr>
-              <tr>
-                <td><code>10 ohm</code> Resistor (<code>R3</code>)</td>
-                <td>1 pc</td>
-                <td>In series with <code>47nF</code> (<code>C5</code>) to ground on LM386 Pin 5 for amplifier stability.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="callout">
-          <strong class="title">What Was Left Out from the Original Parts List (and Why)</strong>
-          <ul>
-            <li><strong>3-Pin Trimpot:</strong> Removed because its short pins did not make firm contact inside the breadboard holes, causing a dead flat line. Replacing it with two <code>10k ohm</code> resistors solved the contact issue permanently.</li>
-            <li><strong>UA741CP Op-Amp &amp; BC547 Transistor:</strong> Not needed because the MAX4466 + LM386 already give clean two-stage amplification (and the UA741CP does not work well on a 5V single battery supply).</li>
-            <li><strong>15k ohm &amp; 2k ohm Resistors:</strong> Kept as spares (can be used later if stronger volume reduction is ever needed).</li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="circuit">
-        <h2>4. Circuit Diagram &amp; Signal Flow</h2>
-        <p>
-          The circuit has three clear stages: <strong>(1) Sound Pickup &amp; Divider</strong>, <strong>(2) LM386 Amplification</strong>, and <strong>(3) Noise Filtering &amp; 1.65V Centering</strong> for the ESP32.
-        </p>
-
-        <div class="svg-card">
-          <svg viewBox="0 0 920 380" width="920" height="380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="IoT Stethoscope Circuit Block Diagram">
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
-              </marker>
-              <marker id="arrow-pwr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
-              </marker>
-            </defs>
-
-            <!-- Power Row -->
-            <rect x="20" y="20" width="175" height="58" rx="10" fill="#17233c" stroke="#fbbf24" stroke-width="1.5"/>
-            <text x="107" y="45" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">2S 18650 Battery</text>
-            <text x="107" y="64" fill="#cbd5e1" font-size="11" text-anchor="middle">7.4V - 8.4V DC</text>
-
-            <line x1="195" y1="49" x2="245" y2="49" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-pwr)"/>
-
-            <rect x="248" y="20" width="175" height="58" rx="10" fill="#17233c" stroke="#fbbf24" stroke-width="1.5"/>
-            <text x="335" y="45" fill="#fbbf24" font-size="13" font-weight="bold" text-anchor="middle">5V Buck Converter</text>
-            <text x="335" y="64" fill="#cbd5e1" font-size="11" text-anchor="middle">Regulated +5.0V Rail</text>
-
-            <line x1="423" y1="49" x2="725" y2="49" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-pwr)"/>
-            <text x="565" y="40" fill="#fbbf24" font-size="11" text-anchor="middle">+5V to ESP32 VIN (disconnect during USB)</text>
-
-            <line x1="455" y1="49" x2="455" y2="175" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
-            <line x1="455" y1="175" x2="478" y2="175" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arrow-pwr)"/>
-            <text x="466" y="135" fill="#fbbf24" font-size="10" text-anchor="middle" transform="rotate(-90 466 135)">+5V to Pin 6</text>
-
-            <!-- Signal Row -->
-            <rect x="20" y="160" width="135" height="72" rx="10" fill="#17233c" stroke="#fb7185" stroke-width="1.5"/>
-            <text x="87" y="188" fill="#fb7185" font-size="13" font-weight="bold" text-anchor="middle">Stethoscope</text>
-            <text x="87" y="207" fill="#cbd5e1" font-size="11" text-anchor="middle">Chestpiece</text>
-            <text x="87" y="222" fill="#9fb0cc" font-size="10" text-anchor="middle">(Taped to Mic)</text>
-
-            <line x1="155" y1="196" x2="188" y2="196" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <rect x="190" y="160" width="145" height="72" rx="10" fill="#17233c" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="262" y="186" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">MAX4466 Mic</text>
-            <text x="262" y="205" fill="#cbd5e1" font-size="11" text-anchor="middle">Powered at 3.3V</text>
-            <text x="262" y="220" fill="#9fb0cc" font-size="10" text-anchor="middle">25x - 125x Preamp</text>
-
-            <line x1="335" y1="196" x2="365" y2="196" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <rect x="368" y="156" width="102" height="80" rx="10" fill="#17233c" stroke="#34d399" stroke-width="1.5"/>
-            <text x="419" y="182" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">C1 + Divider</text>
-            <text x="419" y="200" fill="#cbd5e1" font-size="11" text-anchor="middle">0.1uF Cap</text>
-            <text x="419" y="216" fill="#cbd5e1" font-size="11" text-anchor="middle">10k + 10k</text>
-            <text x="419" y="230" fill="#9fb0cc" font-size="10" text-anchor="middle">(50% Volume)</text>
-
-            <line x1="470" y1="196" x2="496" y2="196" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <rect x="498" y="148" width="148" height="96" rx="10" fill="#17233c" stroke="#38bdf8" stroke-width="1.5"/>
-            <text x="572" y="174" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">LM386 Amp IC</text>
-            <text x="572" y="193" fill="#cbd5e1" font-size="11" text-anchor="middle">Pins 1-8: 10uF + 1k</text>
-            <text x="572" y="209" fill="#cbd5e1" font-size="11" text-anchor="middle">(~50x Gain)</text>
-            <text x="572" y="226" fill="#9fb0cc" font-size="10" text-anchor="middle">Pin 7: 10uF Bypass</text>
-            <text x="572" y="239" fill="#9fb0cc" font-size="10" text-anchor="middle">Pin 5: 47nF + 10 ohm</text>
-
-            <line x1="646" y1="196" x2="676" y2="196" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <rect x="678" y="148" width="135" height="96" rx="10" fill="#17233c" stroke="#34d399" stroke-width="1.5"/>
-            <text x="745" y="173" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">Filter &amp; Centering</text>
-            <text x="745" y="192" fill="#cbd5e1" font-size="11" text-anchor="middle">C4: 100uF DC Block</text>
-            <text x="745" y="209" fill="#cbd5e1" font-size="11" text-anchor="middle">LPF: 1k + 0.1uF</text>
-            <text x="745" y="226" fill="#cbd5e1" font-size="11" text-anchor="middle">Bias: 10k (3.3V)</text>
-            <text x="745" y="240" fill="#cbd5e1" font-size="11" text-anchor="middle">+ 10k (GND) = 1.65V</text>
-
-            <line x1="813" y1="196" x2="835" y2="196" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="835" y1="196" x2="835" y2="105" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="835" y1="105" x2="815" y2="105" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
-
-            <!-- ESP32 Box -->
-            <rect x="728" y="20" width="170" height="106" rx="10" fill="#17233c" stroke="#38bdf8" stroke-width="1.8"/>
-            <text x="813" y="45" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">ESP32-DEVKIT-V1</text>
-            <text x="813" y="65" fill="#cbd5e1" font-size="11" text-anchor="middle">Reads GPIO 34 (12-bit)</text>
-            <text x="813" y="82" fill="#cbd5e1" font-size="11" text-anchor="middle">25-150 Hz Software Filter</text>
-            <text x="813" y="99" fill="#34d399" font-size="11" text-anchor="middle">Wi-Fi: IoT-Stethoscope</text>
-            <text x="813" y="116" fill="#9fb0cc" font-size="10" text-anchor="middle">http://192.168.4.1</text>
-
-            <!-- 3.3V Return -->
-            <line x1="728" y1="90" x2="262" y2="90" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5,4"/>
-            <line x1="262" y1="90" x2="262" y2="157" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow)"/>
-            <text x="495" y="106" fill="#34d399" font-size="11" text-anchor="middle">Clean +3.3V from ESP32 3V3 Pin -> MAX4466 &amp; 1.65V Bias Divider</text>
-
-            <!-- Bottom Summary Bar -->
-            <rect x="20" y="280" width="878" height="80" rx="10" fill="#111a2e" stroke="#253659" stroke-width="1.2"/>
-            <text x="40" y="306" fill="#fff" font-size="13" font-weight="bold">Why This Design Works Better Than the Sample Reference Circuit:</text>
-            <text x="40" y="328" fill="#cbd5e1" font-size="12">1. No 10k pull-up resistor on MAX4466 OUT (the module already has internal biasing).</text>
-            <text x="40" y="348" fill="#cbd5e1" font-size="12">2. Added 10k + 10k centering divider on GPIO 34 so negative half-waves are not clipped at 0V.</text>
-          </svg>
-          <div class="caption">Figure 1: End-to-end hardware block diagram and signal conditioning path.</div>
-        </div>
-
-        <h3>Key Fixes Over the Reference Classroom Schematic</h3>
+  <div class="wrap" id="top">
+    <div class="page-grid">
+      <aside class="toc" aria-label="Manual sections">
+        <p class="toc-label">Replication Steps</p>
         <ol>
-          <li><strong>No pull-up resistor on the mic:</strong> The classroom diagram assumed a bare 2-pin capsule. Our purple MAX4466 board already includes the capsule bias circuit inside, so <code>OUT</code> connects directly into capacitor <code>C1</code>.</li>
-          <li><strong>Added the <code>1.65V</code> centering resistors at <code>GPIO 34</code>:</strong> Capacitor <code>C4</code> turns the signal into an AC wave swinging above and below <code>0V</code>. Because the ESP32 ADC only reads <code>0V</code> to <code>3.3V</code>, the two <code>10k</code> resistors lift the center line up to <code>1.65V</code> so the full heartbeat wave is captured cleanly.</li>
-          <li><strong>Medium-high ~50x gain instead of 200x:</strong> Connecting <code>10uF</code> alone across LM386 Pins 1 and 8 forces 200x gain, which saturates easily with the MAX4466. Adding a <code>1k ohm</code> resistor in series lowers gain to ~50x for louder, clip-free peaks.</li>
+          <li><a href="#overview">1. System Overview</a></li>
+          <li><a href="#components">2. Required Components</a></li>
+          <li><a href="#circuit">3. Circuit &amp; Key Fixes</a></li>
+          <li><a href="#wiring">4. Pinout &amp; Wiring Tables</a></li>
+          <li><a href="#build">5. Build &amp; Flash Guide</a></li>
+          <li><a href="#noise">6. Noise &amp; Tape Seal Note</a></li>
+          <li><a href="#operate">7. Running the Stethoscope</a></li>
         </ol>
-      </section>
+      </aside>
 
-      <section id="pinout">
-        <h2>5. Pinout &amp; Wiring Tables</h2>
-
-        <h3>LM386 8-Pin Chip Layout (Top View)</h3>
-        <p>Hold the LM386 with the small U-shaped notch facing UP so you never mix up the pin numbers:</p>
-
-        <div class="svg-card">
-          <svg viewBox="0 0 640 210" width="640" height="210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LM386 8-Pin Chip Pinout">
-            <rect x="245" y="25" width="150" height="160" rx="8" fill="#1b2844" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M 302 25 A 18 18 0 0 0 338 25" fill="#070c17" stroke="#38bdf8" stroke-width="2"/>
-            <text x="320" y="108" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle">LM386</text>
-            <text x="320" y="128" fill="#9fb0cc" font-size="11" text-anchor="middle">Top View</text>
-
-            <!-- Left Pins 1-4 -->
-            <rect x="225" y="45" width="20" height="14" fill="#cbd5e1"/>
-            <text x="258" y="57" fill="#38bdf8" font-size="12" font-weight="bold">1 GAIN</text>
-            <text x="215" y="57" fill="#e6edf7" font-size="12" text-anchor="end">C2 (10uF + leg)</text>
-
-            <rect x="225" y="82" width="20" height="14" fill="#cbd5e1"/>
-            <text x="258" y="94" fill="#38bdf8" font-size="12" font-weight="bold">2 -IN</text>
-            <text x="215" y="94" fill="#e6edf7" font-size="12" text-anchor="end">Common GND</text>
-
-            <rect x="225" y="119" width="20" height="14" fill="#cbd5e1"/>
-            <text x="258" y="131" fill="#38bdf8" font-size="12" font-weight="bold">3 +IN</text>
-            <text x="215" y="131" fill="#e6edf7" font-size="12" text-anchor="end">From 10k/10k Divider</text>
-
-            <rect x="225" y="156" width="20" height="14" fill="#cbd5e1"/>
-            <text x="258" y="168" fill="#38bdf8" font-size="12" font-weight="bold">4 GND</text>
-            <text x="215" y="168" fill="#e6edf7" font-size="12" text-anchor="end">Common GND</text>
-
-            <!-- Right Pins 8-5 -->
-            <rect x="395" y="45" width="20" height="14" fill="#cbd5e1"/>
-            <text x="382" y="57" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="end">GAIN 8</text>
-            <text x="425" y="57" fill="#e6edf7" font-size="12">1k Resistor -&gt; C2 (- leg)</text>
-
-            <rect x="395" y="82" width="20" height="14" fill="#cbd5e1"/>
-            <text x="382" y="94" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="end">BYP 7</text>
-            <text x="425" y="94" fill="#e6edf7" font-size="12">C3 (10uF + leg, - to GND)</text>
-
-            <rect x="395" y="119" width="20" height="14" fill="#cbd5e1"/>
-            <text x="382" y="131" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="end">Vs 6</text>
-            <text x="425" y="131" fill="#fbbf24" font-size="12">+5V Rail</text>
-
-            <rect x="395" y="156" width="20" height="14" fill="#cbd5e1"/>
-            <text x="382" y="168" fill="#34d399" font-size="12" font-weight="bold" text-anchor="end">OUT 5</text>
-            <text x="425" y="168" fill="#34d399" font-size="12">Zobel + C4 (100uF + leg)</text>
-          </svg>
-          <div class="caption">Figure 2: LM386 pin numbers and exact connections.</div>
-        </div>
-
-        <h3>Complete Connection Tables</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Stage</th>
-                <th>From Pin / Leg</th>
-                <th>To Pin / Leg</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Power</strong></td>
-                <td>2S Battery `+` / `-`</td>
-                <td>Buck Converter <code>IN+</code> / <code>IN-</code></td>
-                <td>7.4V-8.4V input</td>
-              </tr>
-              <tr>
-                <td><strong>Power</strong></td>
-                <td>Buck Converter <code>OUT+</code> / <code>OUT-</code></td>
-                <td>Breadboard <code>+5V</code> / <code>GND</code></td>
-                <td>Verify <code>5.0V</code> before wiring ICs</td>
-              </tr>
-              <tr>
-                <td><strong>Power</strong></td>
-                <td><code>+5V</code> rail / <code>GND</code> rail</td>
-                <td>ESP32 <code>VIN</code> / <code>GND</code></td>
-                <td>Unplug <code>VIN</code> when using USB</td>
-              </tr>
-              <tr>
-                <td><strong>Power</strong></td>
-                <td>ESP32 <code>3V3</code> pin</td>
-                <td>Breadboard <code>+3.3V</code> rail</td>
-                <td>Keep separate from <code>+5V</code></td>
-              </tr>
-              <tr>
-                <td><strong>Stage 1</strong></td>
-                <td>MAX4466 <code>VCC</code> / <code>GND</code></td>
-                <td><code>+3.3V</code> / <code>GND</code> rails</td>
-                <td>Cleaner than 5V rail</td>
-              </tr>
-              <tr>
-                <td><strong>Stage 1</strong></td>
-                <td>MAX4466 <code>OUT</code></td>
-                <td><code>C1 (0.1uF)</code> -&gt; <code>10k (R_div1)</code> -&gt; LM386 Pin 3</td>
-                <td>Add <code>10k (R_div2)</code> from Pin 3 to <code>GND</code></td>
-              </tr>
-              <tr>
-                <td><strong>Stage 2</strong></td>
-                <td>LM386 Pin 1 &amp; Pin 8</td>
-                <td><code>C2 (10uF, + on Pin 1)</code> + <code>1k</code> in series</td>
-                <td>Sets ~50x gain</td>
-              </tr>
-              <tr>
-                <td><strong>Stage 2</strong></td>
-                <td>LM386 Pin 2 &amp; Pin 4</td>
-                <td><code>GND</code> rail</td>
-                <td>Input reference &amp; chip ground</td>
-              </tr>
-              <tr>
-                <td><strong>Stage 2</strong></td>
-                <td>LM386 Pin 6 &amp; Pin 7</td>
-                <td>Pin 6 -&gt; <code>+5V</code>; Pin 7 -&gt; <code>C3 (10uF +)</code> to <code>GND</code></td>
-                <td>Power &amp; stability bypass</td>
-              </tr>
-              <tr>
-                <td><strong>Stage 2</strong></td>
-                <td>LM386 Pin 5 (Zobel)</td>
-                <td><code>C5 (47nF)</code> -&gt; <code>10 ohm (R3)</code> -&gt; <code>GND</code></td>
-                <td>Prevents high-frequency oscillation</td>
-              </tr>
-              <tr>
-                <td><strong>Stage 3</strong></td>
-                <td>LM386 Pin 5 (Audio)</td>
-                <td><code>C4 (100uF, + on Pin 5)</code> -&gt; <code>1k (R_lpf)</code> -&gt; ESP32 <code>GPIO 34</code></td>
-                <td>Blocks DC &amp; softens hiss</td>
-              </tr>
-              <tr>
-                <td><strong>Stage 3</strong></td>
-                <td>ESP32 <code>GPIO 34</code></td>
-                <td><code>C_lpf (0.1uF)</code> to <code>GND</code>, <code>10k</code> to <code>3.3V</code>, <code>10k</code> to <code>GND</code></td>
-                <td>Low-pass filter &amp; <code>1.65V</code> center bias</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="methodology">
-        <h2>6. Setup Methodology</h2>
-        <ol>
-          <li>
-            <strong>Test Power First:</strong> Hook the 2S battery holder to the buck converter and confirm with a multimeter that the output reads <code>5.0V</code> before connecting any chip.
-          </li>
-          <li>
-            <strong>Wire the Breadboard:</strong> Place the LM386 across the center divider notch-up, wire Stages 1 to 3 carefully, and double-check electrolytic capacitor polarity (the white stripe side with the shorter leg is always negative <code>-</code>).
-          </li>
-          <li>
-            <strong>Attach the Stethoscope Chestpiece:</strong> Shorten the rubber tubing near the chestpiece, place the chestpiece stem/opening directly over the MAX4466 black felt face (leaving a tiny air gap so tape does not crush the felt), and tape it shut around the edges. Make sure a two-sided chestpiece valve is rotated to the flat diaphragm side.
-          </li>
-          <li>
-            <strong>Flash the ESP32 Code:</strong>
-            <div class="callout warn">
-              <strong class="title">USB Safety Rule</strong>
-              Always unplug the <code>+5V</code> buck converter wire from ESP32 <code>VIN</code> before connecting the USB cable to your computer!
-            </div>
-            Open <code>firmware/stethoscope_iot/stethoscope_iot.ino</code> in Arduino IDE (board: <em>ESP32 Dev Module</em>) and upload, or use CLI:
-            <pre>arduino-cli compile --upload -p /dev/ttyUSB0 --fqbn esp32:esp32:esp32 firmware/stethoscope_iot/stethoscope_iot.ino</pre>
-          </li>
-          <li>
-            <strong>Signal Cleaning in Software:</strong> The ESP32 samples <code>GPIO 34</code> at <code>2000 Hz</code>, removes steady voltage drift, runs a <strong>25-150 Hz bandpass filter</strong> (removing shaky rumble below 25 Hz and chatter above 150 Hz), and uses a rising-edge peak detector with a <code>400 ms</code> cooldown so S1 ("lub") and S2 ("dub") are not counted as two separate beats.
-          </li>
-        </ol>
-      </section>
-
-      <section id="noise-issue">
-        <h2>7. Microphone Noise, Tape Seal &amp; Reading Inaccuracies</h2>
-        <div class="callout danger">
-          <strong class="title">Honest Real-World Finding: Why There Is Background Noise &amp; BPM Drift</strong>
-          <p>
-            During physical assembly, the stethoscope's rubber tube proved <strong>too narrow</strong> to push the MAX4466 microphone capsule inside. Instead of using heat-shrink tubing or melting/gluing an airtight joint, the chestpiece had to be <strong>taped directly onto the microphone</strong> with regular tape.
+      <main id="main-content">
+        <div class="masthead">
+          <p class="kicker">Student Lab Replication Manual</p>
+          <h1>ESP32 IoT Stethoscope: Build &amp; Run Guide</h1>
+          <p class="lede">
+            Exact breadboard wiring, component values, firmware flashing instructions, and troubleshooting notes to replicate this wireless digital stethoscope setup and run it yourself.
           </p>
-          <ul>
-            <li><strong>Tiny Air Leaks:</strong> Tape does not seal 100% airtight, allowing room noise and air drafts to leak into the microphone.</li>
-            <li><strong>Tape Flexing &amp; Hand Tremors:</strong> Every tiny shift of your fingers or chest movement makes the tape flex slightly, creating continuous low-frequency rumble.</li>
-            <li><strong>Effect on Readings:</strong> Earlier in testing, steady low-frequency rumble even tricked the first beat-counter version into showing <code>186 BPM</code>. Adding the <code>25 Hz</code> high-pass filter and rising-edge detector fixed that false lock-on and allowed clean audible "lub-dub" recordings, but hand movement or loose contact still adds noise and can cause BPM inaccuracies.</li>
-          </ul>
+
+          <div class="spec-strip">
+            <div class="spec-cell">
+              <span class="spec-key">Controller</span>
+              <span class="spec-val">ESP32-DEVKIT-V1</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-key">Sampling</span>
+              <span class="spec-val">2000 Hz (GPIO 34)</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-key">Amp Gain</span>
+              <span class="spec-val">~50x (LM386)</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-key">Web Dashboard</span>
+              <span class="spec-val">192.168.4.1</span>
+            </div>
+          </div>
         </div>
 
-        <div class="callout ok">
-          <strong class="title">How to Get the Best Readings (and How to Fix It Permanently)</strong>
-          <ul>
-            <li><strong>Right Now:</strong> Sit still in a quiet room, hold the chestpiece gently by its metal rim without squeezing the taped area or wires, press lightly against bare chest skin, and hold your breath for 5-10 seconds during capture.</li>
-            <li><strong>Permanent Upgrade:</strong> Replace tape with <strong>heat-shrink tubing</strong>, a small stepped rubber adapter, or a rigid ring of <strong>hot-melt glue / silicone sealant</strong> so the air chamber between the chestpiece and mic is completely rigid and airtight.</li>
-          </ul>
-        </div>
-      </section>
+        <section id="overview">
+          <h2>1. System Overview</h2>
+          <p>
+            You will build a 4-stage pipeline on a breadboard that captures chest sounds, boosts them to a readable voltage, filters out movement rumble, and serves a live webpage over the ESP32's built-in Wi-Fi hotspot.
+          </p>
 
-      <section id="how-to-use">
-        <h2>8. How to Use the Stethoscope</h2>
-        <ol>
-          <li><strong>Power On:</strong> Insert charged 18650 batteries into the 2S holder (or power via USB with <code>+5V</code> bridged carefully to LM386 Pin 6).</li>
-          <li><strong>Join Wi-Fi:</strong> On your phone or laptop, connect to Wi-Fi network <code>IoT-Stethoscope</code> with password <code>stethoscope</code>. (If your device warns "No Internet", tap <em>Keep Connection</em>.)</li>
-          <li><strong>Open the Dashboard:</strong> Open any web browser and visit <code>http://192.168.4.1</code>. Confirm the top-right badge turns green and says <strong>Live</strong>.</li>
-          <li><strong>Position on Chest:</strong> Keep the mode dropdown on <strong>Heart Mode (150 Hz LPF)</strong> (which runs the 25-150 Hz bandpass filter). Place the flat diaphragm lightly on the left side of your chest (just below the left nipple / left of the sternum) and stay still.</li>
-          <li><strong>Adjust Display Gain:</strong> Slide the <strong>Display Gain</strong> bar if you want the blue waveform taller on screen.</li>
-          <li><strong>Record &amp; Replay:</strong> Click <strong>Record Audio</strong>, wait 10-15 seconds, and click <strong>Stop Recording</strong>. Use the audio player that appears to listen to the heartbeat right away, or click <strong>Download WAV</strong> to save the file.</li>
-        </ol>
-      </section>
+          <div class="pipeline-grid">
+            <div class="pipeline-step">
+              <span class="pipeline-num">01 / PICKUP</span>
+              <h3>Stethoscope + MAX4466</h3>
+              <p>The chestpiece channels sound waves onto the MAX4466 microphone board, converting faint chest vibrations into small electrical ripples.</p>
+            </div>
+            <div class="pipeline-step">
+              <span class="pipeline-num">02 / AMPLIFY</span>
+              <h3>LM386 (~50x Gain)</h3>
+              <p>A 10k+10k divider trims the mic output slightly, and the LM386 chip boosts the heartbeat signal roughly 50 times so peaks stand out.</p>
+            </div>
+            <div class="pipeline-step">
+              <span class="pipeline-num">03 / CONDITION</span>
+              <h3>Filter + 1.65V Centering</h3>
+              <p>Capacitor C4 removes steady voltage, a 1k+0.1uF filter cuts hiss, and two 10k resistors center the signal at 1.65V for ESP32 pin GPIO 34.</p>
+            </div>
+            <div class="pipeline-step">
+              <span class="pipeline-num">04 / STREAM</span>
+              <h3>ESP32 Wi-Fi Dashboard</h3>
+              <p>Firmware samples at 2000 Hz, runs a 25-150 Hz filter, estimates BPM, and streams the live wave plus WAV recording at <code>http://192.168.4.1</code>.</p>
+            </div>
+          </div>
+        </section>
 
-      <section id="conclusion">
-        <h2>9. Conclusion &amp; Next Steps</h2>
-        <p>
-          This project successfully turns an ordinary acoustic stethoscope into a portable, wireless <strong>IoT Phonocardiogram (PCG) and Heart Rate monitor</strong>. Chest recordings captured through the browser dashboard reproduce real, audible <strong>"lub-dub"</strong> heartbeats without clipping, proving that the corrected MAX4466 + LM386 (~50x) + 1.65V bias hardware and 25-150 Hz ESP32 digital filter work together effectively.
-        </p>
-        <h3>Recommended Future Upgrades</h3>
-        <ul>
-          <li><strong>Airtight Heat-Sealed Acoustic Coupler:</strong> Eliminate tape flex and room-noise leakage with heat-shrink or a custom 3D-printed/silicone sleeve.</li>
-          <li><strong>Soldered Perfboard / PCB:</strong> Replace breadboard jumpers with soldered connections to remove contact crackling.</li>
-          <li><strong>Router / Cloud Integration:</strong> Fill in <code>STA_SSID</code> and <code>STA_PASS</code> inside <code>stethoscope_iot.ino</code> to stream data over a home or clinic Wi-Fi network.</li>
-        </ul>
-      </section>
+        <section id="components">
+          <h2>2. Required Components (Exact Build BOM)</h2>
+          <p>
+            Gather only the components listed below. Any leftover parts from a standard kit are noted afterward so you do not wire unnecessary parts.
+          </p>
 
-      <footer>
-        IoT-Based Stethoscope Documentation | Built with ESP32-DEVKIT-V1, MAX4466 &amp; LM386 |
-        <a href="https://github.com/mikealvarez9999/IoT-Stethoscope" target="_blank" rel="noopener">View on GitHub</a>
-      </footer>
-    </main>
+          <h3>Modules, Power &amp; Hardware</h3>
+          <div class="table-wrap nowrap-col-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>Component</th>
+                  <th>Qty</th>
+                  <th>What It Does in This Build</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>ESP32-DEVKIT-V1</strong></td>
+                  <td>1 pc</td>
+                  <td>Reads the signal on <code>GPIO 34</code>, runs software filters, counts BPM, and creates the Wi-Fi webpage.</td>
+                </tr>
+                <tr>
+                  <td><strong>MAX4466 Electret Mic Module</strong></td>
+                  <td>1 pc</td>
+                  <td>Purple microphone breakout board with built-in pre-amp (has a tiny gain screw on the back).</td>
+                </tr>
+                <tr>
+                  <td><strong>LM386 Audio Amplifier IC</strong></td>
+                  <td>1 pc</td>
+                  <td>8-pin amplifier chip boosting weak heartbeat pulses ~50x stronger.</td>
+                </tr>
+                <tr>
+                  <td><strong>2S 18650 Holder + 2x 3.7V Cells</strong></td>
+                  <td>1 pc</td>
+                  <td>Supplies <code>7.4V-8.4V</code> battery power for untethered portable use.</td>
+                </tr>
+                <tr>
+                  <td><strong>5V DC-DC Buck Converter</strong></td>
+                  <td>1 pc</td>
+                  <td>Lowers battery voltage down to a steady <code>5.0V</code> rail for ESP32 <code>VIN</code> and LM386 <code>Vs</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Physical Stethoscope</strong></td>
+                  <td>1 pc</td>
+                  <td>Chestpiece with shortened tube coupled directly to the MAX4466 microphone.</td>
+                </tr>
+                <tr>
+                  <td><strong>Breadboard &amp; Jumper Wires</strong></td>
+                  <td>1 set</td>
+                  <td>Male-to-Male, Male-to-Female, and Female-to-Female jumpers.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Capacitors &amp; Resistors</h3>
+          <div class="table-wrap nowrap-col-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>Part &amp; Value</th>
+                  <th>Qty</th>
+                  <th>Exact Job on Breadboard</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>0.1uF</code> Ceramic Cap</td>
+                  <td>2 pcs</td>
+                  <td><code>C1</code> passes audio out of MAX4466 while blocking DC; <code>C_lpf</code> drains high-frequency hiss at <code>GPIO 34</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>47nF</code> Ceramic Cap (<code>C5</code>)</td>
+                  <td>1 pc</td>
+                  <td>Connects in series with <code>10 ohm</code> on LM386 Pin 5 to stop high-frequency oscillation.</td>
+                </tr>
+                <tr>
+                  <td><code>10uF 25V</code> Electrolytic Cap</td>
+                  <td>2 pcs</td>
+                  <td><code>C2</code> pairs with <code>1k</code> across Pins 1 &amp; 8 (~50x gain); <code>C3</code> stabilizes Pin 7 (<code>BYPASS</code>) to ground.</td>
+                </tr>
+                <tr>
+                  <td><code>100uF 50V</code> Electrolytic Cap (<code>C4</code>)</td>
+                  <td>1 pc</td>
+                  <td>Blocks the steady <code>~2.5V</code> DC resting voltage from LM386 Pin 5.</td>
+                </tr>
+                <tr>
+                  <td><code>10k ohm</code> Resistor</td>
+                  <td>4 pcs</td>
+                  <td>2 pcs (<code>R_div1</code>, <code>R_div2</code>) divide mic output by 50%; 2 pcs (<code>R_bias1</code>, <code>R_bias2</code>) center <code>GPIO 34</code> at <code>1.65V</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>1k ohm</code> Resistor</td>
+                  <td>2 pcs</td>
+                  <td><code>R_gain</code> goes in series with <code>C2</code> between Pins 1 &amp; 8; <code>R_lpf</code> forms the hiss filter with <code>C_lpf</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>10 ohm</code> Resistor (<code>R3</code>)</td>
+                  <td>1 pc</td>
+                  <td>Completes the Zobel stability branch with <code>47nF</code> (<code>C5</code>) to ground on LM386 Pin 5.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="note">
+            <strong class="note-title">Unused Kit Parts (Leave Out)</strong>
+            <ul>
+              <li><strong>3-Pin Trimpot:</strong> Left out because its short pins did not make reliable contact inside breadboard sockets. The two <code>10k ohm</code> resistors (<code>R_div1</code>, <code>R_div2</code>) replace it permanently.</li>
+              <li><strong>UA741CP Op-Amp &amp; BC547 BJT:</strong> Not needed because MAX4466 + LM386 provide both gain stages (and UA741CP performs poorly on a single <code>5V</code> supply).</li>
+              <li><strong>15k ohm &amp; 2k ohm Resistors:</strong> Spares only (optional stronger divider if your microphone ever clips).</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="circuit">
+          <h2>3. Circuit Schematic &amp; Key Fixes</h2>
+          <p>
+            Follow the complete signal and power flow below. Notice the three fixes made over standard 2-pin electret schematics so this works properly with a MAX4466 module and an ESP32.
+          </p>
+
+          <h3>Complete Circuit Block Diagram</h3>
+          <div class="diagram-frame">
+            <svg viewBox="0 0 920 360" width="920" height="360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complete IoT Stethoscope Circuit Block Diagram">
+              <defs>
+                <marker id="sig-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+                </marker>
+                <marker id="pwr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+                </marker>
+                <marker id="ink-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+                </marker>
+              </defs>
+
+              <!-- Power Rail Top -->
+              <rect x="20" y="20" width="175" height="58" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+              <text x="107" y="45" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">2S 18650 Battery</text>
+              <text x="107" y="64" fill="#475569" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">7.4V - 8.4V DC</text>
+
+              <line x1="195" y1="49" x2="244" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#pwr-arr)"/>
+
+              <rect x="248" y="20" width="175" height="58" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+              <text x="335" y="45" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">5V Buck Converter</text>
+              <text x="335" y="64" fill="#475569" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Regulated +5.0V</text>
+
+              <line x1="423" y1="49" x2="722" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#pwr-arr)"/>
+              <text x="572" y="39" fill="#b45309" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" text-anchor="middle">+5V to ESP32 VIN (unplug before USB flash)</text>
+
+              <line x1="455" y1="49" x2="455" y2="178" stroke="#b45309" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <line x1="455" y1="178" x2="478" y2="178" stroke="#b45309" stroke-width="1.6" marker-end="url(#pwr-arr)"/>
+              <text x="466" y="132" fill="#b45309" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" transform="rotate(-90 466 132)">+5V Pin 6</text>
+
+              <!-- Signal Row -->
+              <rect x="20" y="160" width="135" height="76" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="87" y="188" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Stethoscope</text>
+              <text x="87" y="206" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">Chestpiece</text>
+              <text x="87" y="222" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">Taped to Mic Face</text>
+
+              <line x1="155" y1="198" x2="186" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+
+              <rect x="190" y="160" width="145" height="76" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="262" y="186" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">MAX4466 Mic</text>
+              <text x="262" y="204" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">VCC = 3.3V</text>
+              <text x="262" y="221" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">25x-125x Preamp</text>
+
+              <line x1="335" y1="198" x2="364" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+
+              <rect x="368" y="156" width="102" height="84" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="419" y="180" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">C1 + Divider</text>
+              <text x="419" y="199" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">0.1uF Cap</text>
+              <text x="419" y="215" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">10k + 10k</text>
+              <text x="419" y="231" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">50% Signal</text>
+
+              <line x1="470" y1="198" x2="494" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+
+              <rect x="498" y="148" width="150" height="100" rx="2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="573" y="172" fill="#1d4ed8" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">LM386 Amp IC</text>
+              <text x="573" y="191" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">1-8: 10uF + 1k</text>
+              <text x="573" y="207" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" text-anchor="middle">(~50x Gain)</text>
+              <text x="573" y="224" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Pin 7: 10uF to GND</text>
+              <text x="573" y="238" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Pin 5: 47nF + 10R</text>
+
+              <line x1="648" y1="198" x2="674" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+
+              <rect x="678" y="148" width="140" height="100" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="748" y="172" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Filter &amp; Bias</text>
+              <text x="748" y="191" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">C4: 100uF Block</text>
+              <text x="748" y="207" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">LPF: 1k + 0.1uF</text>
+              <text x="748" y="223" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Bias: 10k + 10k</text>
+              <text x="748" y="239" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">Centers at 1.65V</text>
+
+              <line x1="818" y1="198" x2="844" y2="198" stroke="#1d4ed8" stroke-width="2"/>
+              <line x1="844" y1="198" x2="844" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+              <line x1="844" y1="108" x2="818" y2="108" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+
+              <!-- ESP32 Box -->
+              <rect x="726" y="20" width="174" height="108" rx="2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+              <text x="813" y="45" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">ESP32-DEVKIT-V1</text>
+              <text x="813" y="65" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">ADC: GPIO 34</text>
+              <text x="813" y="82" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">25-150 Hz DSP Filter</text>
+              <text x="813" y="100" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" text-anchor="middle">AP: IoT-Stethoscope</text>
+              <text x="813" y="116" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">http://192.168.4.1</text>
+
+              <!-- 3.3V Return -->
+              <line x1="726" y1="90" x2="262" y2="90" stroke="#0f172a" stroke-width="1.4" stroke-dasharray="5,4"/>
+              <line x1="262" y1="90" x2="262" y2="156" stroke="#0f172a" stroke-width="1.4" marker-end="url(#ink-arr)"/>
+              <text x="495" y="106" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="500" text-anchor="middle">+3.3V from ESP32 3V3 Pin -&gt; MAX4466 VCC &amp; 1.65V Bias Divider</text>
+
+              <!-- Bottom Callout Inside Diagram -->
+              <rect x="20" y="276" width="880" height="66" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <text x="36" y="300" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700">Key Fixes Over Standard Reference Schematics:</text>
+              <text x="36" y="320" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="11.5">1. Omit R1 pull-up on MAX4466 OUT (internal bias already exists).  2. Add 10k+10k bias at GPIO 34 so negative half-waves are not clipped at 0V.</text>
+            </svg>
+          </div>
+
+          <h3>Three Required Fixes Over the Faculty Sample Sheet</h3>
+          <ol>
+            <li><strong>Omit the <code>10k</code> pull-up resistor (<code>R1</code>) on the mic:</strong> The sample diagram assumed a bare 2-pin capsule. The MAX4466 module already biases its capsule internally, so connecting a pull-up to <code>OUT</code> breaks the pre-amp output.</li>
+            <li><strong>Add the <code>1.65V</code> centering divider (<code>R_bias1</code> + <code>R_bias2</code>) at <code>GPIO 34</code>:</strong> Capacitor <code>C4</code> blocks DC, making the LM386 output swing above and below <code>0V</code>. Because the ESP32 ADC only reads <code>0V</code> to <code>3.3V</code>, those two <code>10k</code> resistors lift the center baseline to <code>1.65V</code> (ADC ~2048) so neither half of the heartbeat clips.</li>
+            <li><strong>Add a <code>1k ohm</code> resistor in series with <code>C2</code> (~50x gain):</strong> Connecting <code>C2 (10uF)</code> alone between LM386 Pins 1 and 8 forces 200x gain, which clips when fed by the MAX4466. Putting <code>1k</code> in series sets a clean medium-high ~50x gain.</li>
+          </ol>
+        </section>
+
+        <section id="wiring">
+          <h2>4. Pinout &amp; Breadboard Wiring Tables</h2>
+
+          <h3>LM386 8-Pin Chip Layout (Top View, Notch Up)</h3>
+          <div class="diagram-frame">
+            <svg viewBox="0 0 700 205" width="700" height="205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LM386 8-Pin IC Top View Pinout">
+              <rect x="215" y="20" width="270" height="165" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <path d="M 332 20 A 18 18 0 0 0 368 20" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+              <text x="350" y="96" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" text-anchor="middle">LM386</text>
+              <text x="350" y="114" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10.5" text-anchor="middle">Notch Up</text>
+
+              <!-- Left Pins 1-4 -->
+              <rect x="195" y="42" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="226" y="54" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">1 GAIN</text>
+              <text x="185" y="54" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="end">C2 (10uF + leg)</text>
+
+              <rect x="195" y="79" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="226" y="91" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">2 -IN</text>
+              <text x="185" y="91" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="end">Common GND</text>
+
+              <rect x="195" y="116" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="226" y="128" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">3 +IN</text>
+              <text x="185" y="128" fill="#1d4ed8" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" text-anchor="end">10k / 10k Divider</text>
+
+              <rect x="195" y="153" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="226" y="165" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600">4 GND</text>
+              <text x="185" y="165" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="end">Common GND</text>
+
+              <!-- Right Pins 8-5 -->
+              <rect x="485" y="42" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="474" y="54" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" text-anchor="end">GAIN 8</text>
+              <text x="515" y="54" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="12">1k Resistor -&gt; C2 (- leg)</text>
+
+              <rect x="485" y="79" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="474" y="91" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" text-anchor="end">BYP 7</text>
+              <text x="515" y="91" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="12">C3 (10uF +, - to GND)</text>
+
+              <rect x="485" y="116" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="474" y="128" fill="#b45309" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" text-anchor="end">Vs 6</text>
+              <text x="515" y="128" fill="#b45309" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">+5V Rail</text>
+
+              <rect x="485" y="153" width="20" height="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+              <text x="474" y="165" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" text-anchor="end">OUT 5</text>
+              <text x="515" y="165" fill="#1d4ed8" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Zobel + C4 (100uF +)</text>
+            </svg>
+          </div>
+
+          <h3>Complete Pin-by-Pin Connections</h3>
+          <div class="table-wrap nowrap-col-1">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>From Pin / Leg</th>
+                  <th>To Pin / Leg</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Power</strong></td>
+                  <td>2S Battery <code>+</code> / <code>-</code></td>
+                  <td>Buck Converter <code>IN+</code> / <code>IN-</code></td>
+                  <td><code>7.4V-8.4V</code> battery input</td>
+                </tr>
+                <tr>
+                  <td><strong>Power</strong></td>
+                  <td>Buck Converter <code>OUT+</code> / <code>OUT-</code></td>
+                  <td>Breadboard <code>+5V</code> / <code>GND</code> rails</td>
+                  <td>Verify <code>5.0V</code> with a multimeter first</td>
+                </tr>
+                <tr>
+                  <td><strong>Power</strong></td>
+                  <td><code>+5V</code> rail / <code>GND</code> rail</td>
+                  <td>ESP32 <code>VIN</code> / <code>GND</code></td>
+                  <td>Unplug <code>VIN</code> wire before connecting USB</td>
+                </tr>
+                <tr>
+                  <td><strong>Power</strong></td>
+                  <td>ESP32 <code>3V3</code> pin</td>
+                  <td>Breadboard <code>+3.3V</code> rail</td>
+                  <td>Keep <code>+3.3V</code> and <code>+5V</code> separate</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 1</strong></td>
+                  <td>MAX4466 <code>VCC</code> / <code>GND</code></td>
+                  <td><code>+3.3V</code> / <code>GND</code> rails</td>
+                  <td>Cleaner supply than the buck converter</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 1</strong></td>
+                  <td>MAX4466 <code>OUT</code></td>
+                  <td><code>C1 (0.1uF)</code> -&gt; <code>10k (R_div1)</code> -&gt; LM386 Pin 3</td>
+                  <td>Also add <code>10k (R_div2)</code> from Pin 3 to <code>GND</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 2</strong></td>
+                  <td>LM386 Pin 1 &amp; Pin 8</td>
+                  <td><code>C2 (10uF, + on Pin 1)</code> + <code>1k</code> in series</td>
+                  <td>Sets ~50x gain without clipping</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 2</strong></td>
+                  <td>LM386 Pin 2 &amp; Pin 4</td>
+                  <td><code>GND</code> rail</td>
+                  <td>Inverting input &amp; chip ground</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 2</strong></td>
+                  <td>LM386 Pin 6 &amp; Pin 7</td>
+                  <td>Pin 6 -&gt; <code>+5V</code>; Pin 7 -&gt; <code>C3 (10uF +)</code> to <code>GND</code></td>
+                  <td>Supply &amp; bypass stabilization</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 2</strong></td>
+                  <td>LM386 Pin 5 (Zobel)</td>
+                  <td><code>C5 (47nF)</code> -&gt; <code>10 ohm (R3)</code> -&gt; <code>GND</code></td>
+                  <td>Prevents high-frequency oscillation</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 3</strong></td>
+                  <td>LM386 Pin 5 (Audio)</td>
+                  <td><code>C4 (100uF, + on Pin 5)</code> -&gt; <code>1k (R_lpf)</code> -&gt; ESP32 <code>GPIO 34</code></td>
+                  <td>Removes DC offset &amp; softens hiss</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 3</strong></td>
+                  <td>ESP32 <code>GPIO 34</code></td>
+                  <td><code>C_lpf (0.1uF)</code> to <code>GND</code>, <code>10k</code> to <code>3.3V</code>, <code>10k</code> to <code>GND</code></td>
+                  <td>Low-pass filter &amp; <code>1.65V</code> center bias</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="build">
+          <h2>5. Step-by-Step Build &amp; Flashing Procedure</h2>
+          <ol>
+            <li>
+              <strong>Verify Power Rails First:</strong> Hook the 2S battery holder to the buck converter alone and check with a multimeter that <code>OUT+</code> reads <code>5.0V</code> before inserting the ESP32 or LM386.
+            </li>
+            <li>
+              <strong>Wire the Breadboard:</strong> Place the LM386 across the center divider notch-up and wire Stages 1 to 3. Check polarity on all three electrolytic capacitors (<code>10uF</code> and <code>100uF</code>): the white/grey striped side with the shorter leg is always negative (<code>-</code>).
+            </li>
+            <li>
+              <strong>Couple the Stethoscope Chestpiece:</strong> Shorten the rubber tubing near the chestpiece, align the opening over the black felt face of the MAX4466 (leaving a tiny air pocket so tape does not crush the felt), and wrap tape tightly around the perimeter. If your chestpiece is dual-sided, rotate the metal stem so the <strong>flat diaphragm side</strong> is open.
+            </li>
+            <li>
+              <strong>Flash the ESP32 Firmware:</strong>
+              <div class="note warn">
+                <strong class="note-title">Power Safety Rule Before Plugging USB</strong>
+                Always disconnect the <code>+5V</code> buck converter wire from ESP32 <code>VIN</code> before plugging the ESP32 into your computer over USB! If testing over USB without batteries, bridge ESP32 <code>VIN</code> to the breadboard <code>+5V</code> rail so LM386 Pin 6 still gets 5V.
+              </div>
+              Open <code>firmware/stethoscope_iot/stethoscope_iot.ino</code> in Arduino IDE (board: <code>ESP32 Dev Module</code>) and upload, or use <code>arduino-cli</code>:
+              <pre>arduino-cli compile --upload -p /dev/ttyUSB0 --fqbn esp32:esp32:esp32 firmware/stethoscope_iot/stethoscope_iot.ino</pre>
+            </li>
+            <li>
+              <strong>What the Firmware Does Automatically:</strong> Samples <code>GPIO 34</code> at <code>2000 Hz</code>, subtracts DC drift, applies a <strong>25-150 Hz bandpass filter</strong> in Heart Mode (clearing hand-tremor rumble below 25 Hz and voice chatter above 150 Hz), and triggers BPM detection only on rising peaks (<code>fastEnv &gt; 1.55 * slowEnv</code>) with a <code>400 ms</code> refractory window.
+            </li>
+          </ol>
+        </section>
+
+        <section id="noise">
+          <h2>6. Microphone Noise, Tape Seal &amp; BPM Accuracy</h2>
+          <div class="note danger">
+            <strong class="note-title">Bench Reality: Why Tape Causes Extra Noise &amp; BPM Drift</strong>
+            <p>
+              In our physical build, the stethoscope's rubber tubing was <strong>too narrow</strong> to fit the MAX4466 microphone capsule inside. Instead of heat-shrinking or melting an airtight collar, the chestpiece had to be <strong>taped directly onto the microphone</strong> with regular tape.
+            </p>
+            <ul>
+              <li><strong>Air Leaks:</strong> Regular tape leaves tiny microscopic gaps around the joint, letting ambient room noise and air movement sneak into the capsule.</li>
+              <li><strong>Tape Flex &amp; Hand Tremor:</strong> Because tape flexes whenever fingers hold or press the chestpiece, tiny finger movements and skin friction enter as continuous low-frequency rumble.</li>
+              <li><strong>Effect on BPM Accuracy:</strong> Early in testing (before adding the <code>25 Hz</code> high-pass filter and rising-edge detector), steady rumble caused the counter to lock at <code>186 BPM</code>. The updated firmware clears that lock-on and recovers clear audible "lub-dub" clips, but squeezing the tape or shifting fingers still adds noise and can cause BPM readings to jump.</li>
+            </ul>
+          </div>
+
+          <div class="note ok">
+            <strong class="note-title">How to Get Clean Captures (and Fix It Permanently)</strong>
+            <ul>
+              <li><strong>When Running This Taped Setup:</strong> Hold the chestpiece lightly by its outer metal rim (never squeeze the taped area or wires), place it flat against bare chest skin in a quiet room, and stay still / hold your breath for 5-10 seconds while recording.</li>
+              <li><strong>Permanent Fix for Better Accuracy:</strong> Replace tape with <strong>heat-shrink tubing</strong> over a stepped adapter sleeve or seal the joint perimeter rigidly with <strong>hot-melt glue or silicone sealant</strong> so no air leaks or joint flexing occur.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="operate">
+          <h2>7. Running the Stethoscope &amp; Recording Audio</h2>
+          <ol>
+            <li><strong>Power Up:</strong> Insert charged 18650 cells into the 2S holder (or run on USB with LM386 Pin 6 powered from <code>VIN</code>).</li>
+            <li><strong>Connect to Wi-Fi:</strong> On your phone or laptop, join Wi-Fi network <code>IoT-Stethoscope</code> with password <code>stethoscope</code>. Choose "Keep Wi-Fi connection" if your device mentions no internet access.</li>
+            <li><strong>Open the Monitor Page:</strong> Open any browser to <code>http://192.168.4.1</code> and confirm the top-right badge reads <strong>Live</strong>.</li>
+            <li><strong>Verify Signal:</strong> Lightly tap the stethoscope diaphragm and confirm spikes appear on the waveform while <strong>Signal Level (RMS)</strong> rises.</li>
+            <li><strong>Take a Heartbeat Reading:</strong> Leave the dropdown on <strong>Heart Mode (150 Hz LPF)</strong> (which runs the 25-150 Hz bandpass filter). Place the flat diaphragm lightly left of the sternum (just below the left nipple) and stay still for 5-10 seconds. Adjust <strong>Display Gain</strong> if needed.</li>
+            <li><strong>Record &amp; Export WAV:</strong> Click <strong>Record Audio</strong>, wait 10-15 seconds, then click <strong>Stop Recording</strong>. Listen immediately in the built-in audio player or click <strong>Download WAV</strong> to save the 16-bit audio file.</li>
+          </ol>
+        </section>
+
+        <footer class="site-footer">
+          <span>ESP32-DEVKIT-V1 | MAX4466 + LM386 (~50x) | 2000 Hz PCG</span>
+          <a href="https://github.com/mikealvarez9999/IoT-Stethoscope" target="_blank" rel="noopener">github.com/mikealvarez9999/IoT-Stethoscope</a>
+        </footer>
+      </main>
+    </div>
   </div>
 </body>
 </html>
