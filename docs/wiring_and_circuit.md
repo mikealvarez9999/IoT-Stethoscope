@@ -13,8 +13,6 @@ This guide documents the complete hardware assembly using your exact component i
    - Capacitor `C4` (`100uF`) blocks DC, making the LM386 output swing positive and negative around `0V`.
    - The ESP32 ADC (`GPIO 34`) only measures `0V` to `3.3V`. Feeding negative voltage clips the bottom half of the heartbeat ("lub-dub") and stresses the pin's ESD diodes.
    - Adding two `10k ohm` resistors (`3.3V -> GPIO 34` and `GPIO 34 -> GND`) biases the audio signal at **`1.65V` (ADC ~2048)** so both positive and negative peaks are captured cleanly.
-3. **Spare Components Not Used:**
-   - `UA741CP` op-amp and `BC547` BJT are left out because the MAX4466 + LM386 already provide two clean amplification stages.
 
 ---
 
@@ -30,7 +28,7 @@ This guide documents the complete hardware assembly using your exact component i
 
 [ESP32 3.3V] ---------(3.3V)--> MAX4466 VCC (low-noise analog rail)
                                 MAX4466 GND --> Common GND
-                                MAX4466 OUT --> C1 (0.1uF) --> R_div1 (10k) --+--> LM386 Pin 3 (+IN)
+                                MAX4466 OUT --> C1 (100nF) --> R_div1 (10k) --+--> LM386 Pin 3 (+IN)
                                                                               |
                                                                R_div2 (10k) --+--> Common GND
 [LM386 Pin 2 (-IN)] --> Common GND
@@ -41,7 +39,7 @@ This guide documents the complete hardware assembly using your exact component i
         |
         +--> C4 (100uF, + on Pin 5) --> R_lpf (1k ohm) --> ESP32 GPIO 34
                                                                |
-                                     C_lpf (0.1uF) --> GND ----+
+                                     C_lpf (100nF) --> GND ----+
                                      R_bias1 (10k) --> 3.3V ---+
                                      R_bias2 (10k) --> GND ----+
 ```
@@ -68,8 +66,8 @@ This guide documents the complete hardware assembly using your exact component i
 |---|---|---|
 | MAX4466 `VCC` | `+3.3V` rail | Lower switching noise than 5V |
 | MAX4466 `GND` | `GND` rail | |
-| MAX4466 `OUT` | `C1` (`0.1uF` ceramic) leg 1 | Blocks DC from MAX4466 |
-| `C1` (`0.1uF`) leg 2 | `R_div1` (`10k ohm`) leg 1 | AC-coupled signal into divider |
+| MAX4466 `OUT` | `C1` (`100nF` ceramic) leg 1 | Blocks DC from MAX4466 |
+| `C1` (`100nF`) leg 2 | `R_div1` (`10k ohm`) leg 1 | AC-coupled signal into divider |
 | `R_div1` (`10k ohm`) leg 2 | LM386 **Pin 3** (`+INPUT`) | 50% attenuation (use `15k` if clipping) |
 | `R_div2` (`10k ohm`) | LM386 **Pin 3** (`+INPUT`) to **`GND` rail** | References Pin 3 to GND (use `2k` if clipping) |
 
@@ -98,7 +96,7 @@ This guide documents the complete hardware assembly using your exact component i
 |---|---|---|---|
 | `C4` (`100uF 50V`) | LM386 Pin 5 (`+` leg) | Node `A` (`-` leg) | Blocks LM386 2.5V DC offset |
 | `R_lpf` (`1k ohm`) | Node `A` | ESP32 `GPIO 34` | Forms RC low-pass filter (`fc ~ 1.59 kHz`) |
-| `C_lpf` (`0.1uF` ceramic) | ESP32 `GPIO 34` | `GND` rail | Filters high-frequency hiss |
+| `C_lpf` (`100nF` ceramic) | ESP32 `GPIO 34` | `GND` rail | Filters high-frequency hiss |
 | `R_bias1` (`10k ohm`) | `+3.3V` rail | ESP32 `GPIO 34` | Pulls `GPIO 34` up toward 1.65V |
 | `R_bias2` (`10k ohm`) | ESP32 `GPIO 34` | `GND` rail | Pulls `GPIO 34` down toward 1.65V |
 

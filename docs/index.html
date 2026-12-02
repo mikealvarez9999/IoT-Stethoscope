@@ -670,7 +670,7 @@
             <div class="pipeline-step">
               <span class="pipeline-num">03 / CONDITION</span>
               <h3>Filter + 1.65V Centering</h3>
-              <p>Capacitor C4 removes steady voltage, a 1k+0.1uF filter cuts hiss, and two 10k resistors center the signal at 1.65V for ESP32 pin GPIO 34.</p>
+              <p>Capacitor C4 removes steady voltage, a 1k+100nF filter cuts hiss, and two 10k resistors center the signal at 1.65V for ESP32 pin GPIO 34.</p>
             </div>
             <div class="pipeline-step">
               <span class="pipeline-num">04 / STREAM</span>
@@ -683,7 +683,7 @@
         <section id="components">
           <h2>2. Required Components (Exact Build BOM)</h2>
           <p>
-            Gather only the components listed below. Any leftover parts from a standard kit are noted afterward so you do not wire unnecessary parts.
+            Exact components and values wired on the working breadboard.
           </p>
 
           <h3>Modules, Power &amp; Hardware</h3>
@@ -748,7 +748,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><code>0.1uF</code> Ceramic Cap</td>
+                  <td><code>100nF</code> Ceramic Cap</td>
                   <td>2 pcs</td>
                   <td><code>C1</code> passes audio out of MAX4466 while blocking DC; <code>C_lpf</code> drains high-frequency hiss at <code>GPIO 34</code>.</td>
                 </tr>
@@ -785,116 +785,360 @@
               </tbody>
             </table>
           </div>
-
-          <div class="note">
-            <strong class="note-title">Unused Kit Parts (Leave Out)</strong>
-            <ul>
-              <li><strong>3-Pin Trimpot:</strong> Left out because its short pins did not make reliable contact inside breadboard sockets. The two <code>10k ohm</code> resistors (<code>R_div1</code>, <code>R_div2</code>) replace it permanently.</li>
-              <li><strong>UA741CP Op-Amp &amp; BC547 BJT:</strong> Not needed because MAX4466 + LM386 provide both gain stages (and UA741CP performs poorly on a single <code>5V</code> supply).</li>
-              <li><strong>15k ohm &amp; 2k ohm Resistors:</strong> Spares only (optional stronger divider if your microphone ever clips).</li>
-            </ul>
-          </div>
         </section>
 
         <section id="circuit">
-          <h2>3. Circuit Schematic &amp; Key Fixes</h2>
+          <h2>3. Circuit Diagram (Cirkit Style) &amp; Key Fixes</h2>
           <p>
-            Follow the complete signal and power flow below. Notice the three fixes made over standard 2-pin electret schematics so this works properly with a MAX4466 module and an ESP32.
+            Follow the component-level wiring diagram below. Wires are color-coded by function, resistor color bands match the physical parts, and electrolytic capacitor polarity (<code>+</code> / <code>-</code>) is marked directly on each cylinder.
           </p>
 
-          <h3>Complete Circuit Block Diagram</h3>
+          <h3>Full Component Wiring Diagram</h3>
           <div class="diagram-frame">
-            <svg viewBox="0 0 920 360" width="920" height="360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Complete IoT Stethoscope Circuit Block Diagram">
+            <svg viewBox="0 0 980 600" width="980" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cirkit Designer Style Wiring Diagram for IoT Stethoscope">
               <defs>
-                <marker id="sig-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
-                </marker>
-                <marker id="pwr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
-                </marker>
-                <marker id="ink-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
-                </marker>
+                <pattern id="cirkit-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <rect width="20" height="20" fill="#f8fafc"/>
+                  <circle cx="10" cy="10" r="0.9" fill="#cbd5e1"/>
+                </pattern>
               </defs>
 
-              <!-- Power Rail Top -->
-              <rect x="20" y="20" width="175" height="58" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
-              <text x="107" y="45" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">2S 18650 Battery</text>
-              <text x="107" y="64" fill="#475569" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">7.4V - 8.4V DC</text>
+              <!-- Workspace Canvas -->
+              <rect x="0" y="0" width="980" height="600" fill="url(#cirkit-grid)"/>
 
-              <line x1="195" y1="49" x2="244" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#pwr-arr)"/>
+              <!-- Wire Legend Strip -->
+              <rect x="20" y="10" width="940" height="28" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+              <line x1="34" y1="24" x2="58" y2="24" stroke="#dc2626" stroke-width="3"/>
+              <text x="64" y="28" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600">+5V Power</text>
 
-              <rect x="248" y="20" width="175" height="58" rx="2" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
-              <text x="335" y="45" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">5V Buck Converter</text>
-              <text x="335" y="64" fill="#475569" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Regulated +5.0V</text>
+              <line x1="154" y1="24" x2="178" y2="24" stroke="#ea580c" stroke-width="3"/>
+              <text x="184" y="28" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600">+3.3V Analog Rail</text>
 
-              <line x1="423" y1="49" x2="722" y2="49" stroke="#b45309" stroke-width="1.8" marker-end="url(#pwr-arr)"/>
-              <text x="572" y="39" fill="#b45309" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" text-anchor="middle">+5V to ESP32 VIN (unplug before USB flash)</text>
+              <line x1="312" y1="24" x2="336" y2="24" stroke="#0f172a" stroke-width="3"/>
+              <text x="342" y="28" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600">GND (Common Ground)</text>
 
-              <line x1="455" y1="49" x2="455" y2="178" stroke="#b45309" stroke-width="1.6" stroke-dasharray="4,3"/>
-              <line x1="455" y1="178" x2="478" y2="178" stroke="#b45309" stroke-width="1.6" marker-end="url(#pwr-arr)"/>
-              <text x="466" y="132" fill="#b45309" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" transform="rotate(-90 466 132)">+5V Pin 6</text>
+              <line x1="496" y1="24" x2="520" y2="24" stroke="#1d4ed8" stroke-width="3"/>
+              <text x="526" y="28" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600">Audio Signal Path</text>
 
-              <!-- Signal Row -->
-              <rect x="20" y="160" width="135" height="76" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-              <text x="87" y="188" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Stethoscope</text>
-              <text x="87" y="206" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">Chestpiece</text>
-              <text x="87" y="222" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">Taped to Mic Face</text>
+              <text x="946" y="28" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10.5" text-anchor="end">Arc = Crossing (No Join)</text>
 
-              <line x1="155" y1="198" x2="186" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+              <!-- ================= TOP ROW: POWER & ESP32 ================= -->
 
-              <rect x="190" y="160" width="145" height="76" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-              <text x="262" y="186" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">MAX4466 Mic</text>
-              <text x="262" y="204" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">VCC = 3.3V</text>
-              <text x="262" y="221" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">25x-125x Preamp</text>
+              <!-- 2S 18650 Battery Holder -->
+              <text x="102" y="54" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">2S 18650 Battery Holder</text>
+              <rect x="24" y="62" width="156" height="106" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="34" y="72" width="128" height="38" rx="3" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+              <rect x="158" y="81" width="6" height="20" fill="#cbd5e1"/>
+              <text x="96" y="95" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" text-anchor="middle">18650 3.7V +</text>
+              <rect x="34" y="120" width="128" height="38" rx="3" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
+              <rect x="30" y="129" width="6" height="20" fill="#cbd5e1"/>
+              <text x="96" y="143" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" text-anchor="middle">- 18650 3.7V</text>
+              <text x="172" y="92" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="end">+</text>
+              <text x="172" y="140" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="end">-</text>
 
-              <line x1="335" y1="198" x2="364" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+              <!-- Wires: Battery to LM2596 -->
+              <line x1="180" y1="88" x2="236" y2="88" stroke="#dc2626" stroke-width="2.6"/>
+              <text x="208" y="80" fill="#dc2626" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">7.4V</text>
+              <line x1="180" y1="136" x2="236" y2="136" stroke="#0f172a" stroke-width="2.6"/>
 
-              <rect x="368" y="156" width="102" height="84" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-              <text x="419" y="180" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">C1 + Divider</text>
-              <text x="419" y="199" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">0.1uF Cap</text>
-              <text x="419" y="215" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">10k + 10k</text>
-              <text x="419" y="231" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">50% Signal</text>
+              <!-- LM2596 5V Buck Converter -->
+              <text x="325" y="54" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">LM2596 5V Buck Converter</text>
+              <rect x="236" y="62" width="178" height="106" rx="3" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+              <circle cx="246" cy="72" r="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <circle cx="404" cy="72" r="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <circle cx="246" cy="158" r="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <circle cx="404" cy="158" r="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <!-- Pads -->
+              <rect x="234" y="82" width="10" height="12" fill="#facc15"/>
+              <rect x="234" y="130" width="10" height="12" fill="#facc15"/>
+              <rect x="406" y="82" width="10" height="12" fill="#facc15"/>
+              <rect x="406" y="130" width="10" height="12" fill="#facc15"/>
+              <text x="248" y="92" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">IN+</text>
+              <text x="248" y="140" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">IN-</text>
+              <text x="402" y="92" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="end">OUT+</text>
+              <text x="402" y="140" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="end">OUT-</text>
+              <!-- SMD Inductor, Caps, Pot -->
+              <rect x="276" y="80" width="32" height="32" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1"/>
+              <text x="292" y="100" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">330</text>
+              <rect x="318" y="76" width="32" height="22" rx="2" fill="#0284c7" stroke="#0f172a" stroke-width="1"/>
+              <circle cx="344" cy="87" r="3" fill="#facc15"/>
+              <circle cx="288" cy="142" r="14" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <circle cx="364" cy="138" r="16" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <line x1="272" y1="136" x2="378" y2="136" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="3,2"/>
+              <text x="328" y="122" fill="#bfdbfe" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="middle">5.0V OUT</text>
 
-              <line x1="470" y1="198" x2="494" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+              <!-- ESP32-DEVKIT-V1 -->
+              <text x="854" y="48" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">ESP32-DEVKIT-V1</text>
+              <rect x="754" y="54" width="202" height="214" rx="4" fill="#0f172a" stroke="#020617" stroke-width="1.5"/>
+              <!-- Antenna & RF Shield -->
+              <rect x="814" y="56" width="82" height="24" fill="#1e293b"/>
+              <path d="M 824 74 L 824 62 L 836 62 L 836 72 L 848 72 L 848 62 L 860 62 L 860 72 L 872 72 L 872 62 L 884 62" fill="none" stroke="#eab308" stroke-width="1.8"/>
+              <rect x="810" y="84" width="90" height="86" rx="2" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+              <text x="855" y="124" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">ESP-WROOM</text>
+              <text x="855" y="138" fill="#475569" font-family="JetBrains Mono, monospace" font-size="9.5" text-anchor="middle">32</text>
+              <!-- EN / BOOT + Micro-USB -->
+              <rect x="804" y="198" width="24" height="18" rx="1" fill="#475569"/>
+              <text x="816" y="226" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5" text-anchor="middle">EN</text>
+              <rect x="882" y="198" width="24" height="18" rx="1" fill="#475569"/>
+              <text x="894" y="226" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="8.5" text-anchor="middle">BOOT</text>
+              <rect x="832" y="246" width="46" height="24" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1"/>
+              <text x="855" y="261" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">USB</text>
+              <!-- Left Header Pins used -->
+              <circle cx="764" cy="88" r="4.5" fill="#facc15"/>
+              <text x="774" y="92" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">VIN</text>
+              <circle cx="764" cy="136" r="4.5" fill="#facc15"/>
+              <text x="774" y="140" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">GND</text>
+              <circle cx="764" cy="184" r="4.5" fill="#facc15"/>
+              <text x="774" y="188" fill="#fdba74" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">3V3</text>
+              <circle cx="764" cy="236" r="4.5" fill="#facc15"/>
+              <text x="774" y="240" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">D34</text>
+              <!-- Right decorative pin header dots -->
+              <circle cx="944" cy="88" r="3.5" fill="#ca8a04"/>
+              <circle cx="944" cy="118" r="3.5" fill="#ca8a04"/>
+              <circle cx="944" cy="148" r="3.5" fill="#ca8a04"/>
+              <circle cx="944" cy="178" r="3.5" fill="#ca8a04"/>
+              <circle cx="944" cy="208" r="3.5" fill="#ca8a04"/>
+              <circle cx="944" cy="238" r="3.5" fill="#ca8a04"/>
 
-              <rect x="498" y="148" width="150" height="100" rx="2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="573" y="172" fill="#1d4ed8" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">LM386 Amp IC</text>
-              <text x="573" y="191" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">1-8: 10uF + 1k</text>
-              <text x="573" y="207" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="600" text-anchor="middle">(~50x Gain)</text>
-              <text x="573" y="224" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Pin 7: 10uF to GND</text>
-              <text x="573" y="238" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">Pin 5: 47nF + 10R</text>
+              <!-- ================= POWER & GROUND BUS WIRES ================= -->
 
-              <line x1="648" y1="198" x2="674" y2="198" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+              <!-- +5V Red Rail: Buck OUT+ to ESP32 VIN + Drop to LM386 Pin 6 -->
+              <line x1="414" y1="88" x2="760" y2="88" stroke="#dc2626" stroke-width="2.6"/>
+              <text x="546" y="79" fill="#dc2626" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">+5V Rail (Unplug VIN before USB flash)</text>
+              <circle cx="646" cy="88" r="4" fill="#dc2626"/>
+              <!-- Drop +5V at x=646 (hops Orange +3.3V at y=184) down to LM386 Pin 6 (y=440) -->
+              <line x1="646" y1="88" x2="646" y2="178" stroke="#dc2626" stroke-width="2.6"/>
+              <path d="M 646 178 A 6 6 0 0 1 646 190" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+              <line x1="646" y1="190" x2="646" y2="440" stroke="#dc2626" stroke-width="2.6"/>
+              <line x1="646" y1="440" x2="562" y2="440" stroke="#dc2626" stroke-width="2.6"/>
 
-              <rect x="678" y="148" width="140" height="100" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
-              <text x="748" y="172" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Filter &amp; Bias</text>
-              <text x="748" y="191" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">C4: 100uF Block</text>
-              <text x="748" y="207" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">LPF: 1k + 0.1uF</text>
-              <text x="748" y="223" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">Bias: 10k + 10k</text>
-              <text x="748" y="239" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">Centers at 1.65V</text>
+              <!-- Top GND Rail: Buck OUT- to ESP32 GND + Main GND Drop at x=422 -->
+              <line x1="414" y1="136" x2="760" y2="136" stroke="#0f172a" stroke-width="2.6"/>
+              <circle cx="422" cy="136" r="4" fill="#0f172a"/>
+              <!-- Drop GND at x=422 (hops Orange +3.3V at y=184, hops Pin 3 Signal at y=440) -->
+              <line x1="422" y1="136" x2="422" y2="178" stroke="#0f172a" stroke-width="2.6"/>
+              <path d="M 422 178 A 6 6 0 0 1 422 190" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+              <line x1="422" y1="190" x2="422" y2="434" stroke="#0f172a" stroke-width="2.6"/>
+              <path d="M 422 434 A 6 6 0 0 1 422 446" fill="none" stroke="#0f172a" stroke-width="2.6"/>
+              <line x1="422" y1="446" x2="422" y2="568" stroke="#0f172a" stroke-width="2.6"/>
 
-              <line x1="818" y1="198" x2="844" y2="198" stroke="#1d4ed8" stroke-width="2"/>
-              <line x1="844" y1="198" x2="844" y2="108" stroke="#1d4ed8" stroke-width="2"/>
-              <line x1="844" y1="108" x2="818" y2="108" stroke="#1d4ed8" stroke-width="2" marker-end="url(#sig-arr)"/>
+              <!-- +3.3V Orange Rail: ESP32 3V3 -> MAX4466 VCC & Stage 3 Bias -->
+              <line x1="760" y1="184" x2="212" y2="184" stroke="#ea580c" stroke-width="2.6"/>
+              <line x1="212" y1="184" x2="212" y2="360" stroke="#ea580c" stroke-width="2.6"/>
+              <line x1="212" y1="360" x2="192" y2="360" stroke="#ea580c" stroke-width="2.6"/>
+              <text x="530" y="176" fill="#ea580c" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">+3.3V Analog Rail</text>
 
-              <!-- ESP32 Box -->
-              <rect x="726" y="20" width="174" height="108" rx="2" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
-              <text x="813" y="45" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">ESP32-DEVKIT-V1</text>
-              <text x="813" y="65" fill="#1e293b" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">ADC: GPIO 34</text>
-              <text x="813" y="82" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="11" text-anchor="middle">25-150 Hz DSP Filter</text>
-              <text x="813" y="100" fill="#1d4ed8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" text-anchor="middle">AP: IoT-Stethoscope</text>
-              <text x="813" y="116" fill="#475569" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">http://192.168.4.1</text>
+              <!-- Bottom GND Bus -->
+              <line x1="224" y1="568" x2="836" y2="568" stroke="#0f172a" stroke-width="3"/>
+              <text x="530" y="586" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" text-anchor="middle">COMMON GROUND BUS (GND)</text>
 
-              <!-- 3.3V Return -->
-              <line x1="726" y1="90" x2="262" y2="90" stroke="#0f172a" stroke-width="1.4" stroke-dasharray="5,4"/>
-              <line x1="262" y1="90" x2="262" y2="156" stroke="#0f172a" stroke-width="1.4" marker-end="url(#ink-arr)"/>
-              <text x="495" y="106" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="500" text-anchor="middle">+3.3V from ESP32 3V3 Pin -&gt; MAX4466 VCC &amp; 1.65V Bias Divider</text>
+              <!-- ================= BOTTOM LEFT: STETHOSCOPE + MAX4466 ================= -->
 
-              <!-- Bottom Callout Inside Diagram -->
-              <rect x="20" y="276" width="880" height="66" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-              <text x="36" y="300" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700">Key Fixes Over Standard Reference Schematics:</text>
-              <text x="36" y="320" fill="#1e293b" font-family="IBM Plex Sans, sans-serif" font-size="11.5">1. Omit R1 pull-up on MAX4466 OUT (internal bias already exists).  2. Add 10k+10k bias at GPIO 34 so negative half-waves are not clipped at 0V.</text>
+              <!-- Stethoscope Chestpiece + Tape -->
+              <text x="52" y="348" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Chestpiece</text>
+              <circle cx="52" cy="400" r="26" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+              <circle cx="52" cy="400" r="18" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+              <rect x="74" y="388" width="24" height="24" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/>
+              <rect x="78" y="378" width="20" height="44" fill="#94a3b8" fill-opacity="0.45" stroke="#475569" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="52" y="442" fill="#475569" font-family="IBM Plex Sans, sans-serif" font-size="10" text-anchor="middle">(Taped to Mic)</text>
+
+              <!-- MAX4466 Purple Breakout Board -->
+              <text x="144" y="324" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">MAX4466 Module</text>
+              <rect x="96" y="332" width="96" height="126" rx="4" fill="#6d28d9" stroke="#4c1d95" stroke-width="1.5"/>
+              <circle cx="106" cy="342" r="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <circle cx="106" cy="448" r="4" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>
+              <!-- Round Mic Capsule -->
+              <circle cx="134" cy="382" r="24" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+              <circle cx="134" cy="382" r="18" fill="#1e293b"/>
+              <!-- Header Pins VCC / GND / OUT -->
+              <circle cx="184" cy="360" r="4" fill="#facc15"/>
+              <text x="176" y="364" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="end">VCC</text>
+              <circle cx="184" cy="400" r="4" fill="#facc15"/>
+              <text x="176" y="404" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="end">GND</text>
+              <circle cx="184" cy="440" r="4" fill="#facc15"/>
+              <text x="176" y="444" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" text-anchor="end">OUT</text>
+
+              <!-- MAX4466 GND wire (hops Blue OUT at y=440) down to Bottom GND Bus -->
+              <line x1="188" y1="400" x2="224" y2="400" stroke="#0f172a" stroke-width="2.4"/>
+              <line x1="224" y1="400" x2="224" y2="434" stroke="#0f172a" stroke-width="2.4"/>
+              <path d="M 224 434 A 6 6 0 0 1 224 446" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+              <line x1="224" y1="446" x2="224" y2="568" stroke="#0f172a" stroke-width="2.4"/>
+              <circle cx="224" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- ================= STAGE 1: C1 (100nF) & 10k/10k DIVIDER ================= -->
+
+              <!-- MAX4466 OUT -> C1 (100nF) -> R_div1 (10k) -> N2 (392, 440) -> LM386 Pin 3 -->
+              <line x1="188" y1="440" x2="250" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
+              <!-- Ceramic Cap C1 (100nF) -->
+              <circle cx="264" cy="440" r="13" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+              <text x="264" y="444" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">104</text>
+              <text x="264" y="420" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">C1 100nF</text>
+
+              <line x1="277" y1="440" x2="310" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
+              <!-- Resistor R_div1 (10k: Brown, Black, Orange, Gold) -->
+              <rect x="310" y="432" width="52" height="16" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+              <rect x="317" y="432" width="5" height="16" fill="#78350f"/>
+              <rect x="326" y="432" width="5" height="16" fill="#0f172a"/>
+              <rect x="335" y="432" width="5" height="16" fill="#ea580c"/>
+              <rect x="350" y="432" width="4" height="16" fill="#ca8a04"/>
+              <text x="336" y="420" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">R_div1 10k</text>
+
+              <!-- Signal to LM386 Pin 3 + Node N2 -->
+              <line x1="362" y1="440" x2="446" y2="440" stroke="#1d4ed8" stroke-width="2.6"/>
+              <circle cx="388" cy="440" r="4" fill="#1d4ed8"/>
+
+              <!-- R_div2 (10k) vertical to GND -->
+              <line x1="388" y1="440" x2="388" y2="472" stroke="#1d4ed8" stroke-width="2.4"/>
+              <rect x="380" y="472" width="16" height="52" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+              <rect x="380" y="479" width="16" height="5" fill="#78350f"/>
+              <rect x="380" y="488" width="16" height="5" fill="#0f172a"/>
+              <rect x="380" y="497" width="16" height="5" fill="#ea580c"/>
+              <rect x="380" y="512" width="16" height="4" fill="#ca8a04"/>
+              <text x="372" y="502" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="end">R_div2 10k</text>
+              <line x1="388" y1="524" x2="388" y2="568" stroke="#0f172a" stroke-width="2.4"/>
+              <circle cx="388" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- ================= STAGE 2: LM386N 8-PIN DIP IC ================= -->
+
+              <text x="504" y="314" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="700" text-anchor="middle">LM386N IC</text>
+              <!-- DIP Pins -->
+              <rect x="438" y="362" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="438" y="398" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="438" y="434" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="438" y="470" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="560" y="362" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="560" y="398" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="560" y="434" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+              <rect x="560" y="470" width="10" height="12" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+
+              <!-- IC Body -->
+              <rect x="446" y="324" width="116" height="174" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+              <path d="M 490 324 A 14 14 0 0 0 518 324" fill="#475569"/>
+              <text x="504" y="418" fill="#cbd5e1" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" text-anchor="middle">LM386N</text>
+              <text x="454" y="372" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10">1</text>
+              <text x="454" y="408" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10">2</text>
+              <text x="454" y="444" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">3</text>
+              <text x="454" y="480" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10">4</text>
+              <text x="554" y="372" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">8</text>
+              <text x="554" y="408" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="end">7</text>
+              <text x="554" y="444" fill="#fca5a5" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="end">6</text>
+              <text x="554" y="480" fill="#93c5fd" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="end">5</text>
+
+              <!-- Pin 2 & Pin 4 to GND trunk at x=422 -->
+              <line x1="438" y1="404" x2="422" y2="404" stroke="#0f172a" stroke-width="2.4"/>
+              <circle cx="422" cy="404" r="3.5" fill="#0f172a"/>
+              <line x1="438" y1="476" x2="422" y2="476" stroke="#0f172a" stroke-width="2.4"/>
+              <circle cx="422" cy="476" r="3.5" fill="#0f172a"/>
+              <circle cx="422" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- Gain Loop (Pin 1 -> C2 10uF -> R_gain 1k -> Pin 8) at y=276 -->
+              <polyline points="438,368 430,368 430,276 446,276" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+              <!-- Electrolytic Cap C2 (10uF, + left) -->
+              <rect x="446" y="264" width="42" height="24" rx="4" fill="#0f172a" stroke="#020617" stroke-width="1"/>
+              <rect x="476" y="264" width="8" height="24" fill="#cbd5e1"/>
+              <text x="454" y="280" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">+</text>
+              <text x="467" y="256" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">C2 10uF</text>
+              <line x1="488" y1="276" x2="508" y2="276" stroke="#1d4ed8" stroke-width="2.2"/>
+              <!-- Resistor R_gain (1k: Brown, Black, Red, Gold) -->
+              <rect x="508" y="268" width="52" height="16" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+              <rect x="515" y="268" width="5" height="16" fill="#78350f"/>
+              <rect x="524" y="268" width="5" height="16" fill="#0f172a"/>
+              <rect x="533" y="268" width="5" height="16" fill="#dc2626"/>
+              <rect x="548" y="268" width="4" height="16" fill="#ca8a04"/>
+              <text x="534" y="256" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">R_gain 1k</text>
+              <polyline points="560,276 576,276 576,368 570,368" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+
+              <!-- Pin 7 Bypass: x=614 down (hops Pin 6 y=440 and Pin 5 y=476) through C3 (10uF) to GND -->
+              <line x1="570" y1="404" x2="614" y2="404" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="614" y1="404" x2="614" y2="434" stroke="#0f172a" stroke-width="2.2"/>
+              <path d="M 614 434 A 6 6 0 0 1 614 446" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="614" y1="446" x2="614" y2="470" stroke="#0f172a" stroke-width="2.2"/>
+              <path d="M 614 470 A 6 6 0 0 1 614 482" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+              <line x1="614" y1="482" x2="614" y2="500" stroke="#0f172a" stroke-width="2.2"/>
+              <!-- Electrolytic Cap C3 (10uF, + top) -->
+              <rect x="602" y="500" width="24" height="40" rx="4" fill="#0f172a" stroke="#020617" stroke-width="1"/>
+              <rect x="602" y="528" width="24" height="8" fill="#cbd5e1"/>
+              <text x="614" y="514" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">+</text>
+              <text x="632" y="524" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600">C3 10uF</text>
+              <line x1="614" y1="540" x2="614" y2="568" stroke="#0f172a" stroke-width="2.2"/>
+              <circle cx="614" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- Pin 5 (OUT) -> Zobel + C4 (100uF) -->
+              <line x1="570" y1="476" x2="660" y2="476" stroke="#1d4ed8" stroke-width="2.6"/>
+              <circle cx="584" cy="476" r="4" fill="#1d4ed8"/>
+
+              <!-- Zobel Branch: C5 (47nF) + R3 (10 ohm) at x=584 -->
+              <line x1="584" y1="476" x2="584" y2="504" stroke="#1d4ed8" stroke-width="2.2"/>
+              <circle cx="584" cy="513" r="9" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+              <text x="584" y="516" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" text-anchor="middle">473</text>
+              <text x="570" y="517" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="9.5" font-weight="600" text-anchor="end">C5 47nF</text>
+              <line x1="584" y1="522" x2="584" y2="530" stroke="#1d4ed8" stroke-width="2.2"/>
+              <!-- Resistor R3 (10 ohm: Brown, Black, Black, Gold) -->
+              <rect x="577" y="530" width="14" height="28" rx="2" fill="#fde68a" stroke="#92400e" stroke-width="1.1"/>
+              <rect x="577" y="534" width="14" height="3.5" fill="#78350f"/>
+              <rect x="577" y="540" width="14" height="3.5" fill="#0f172a"/>
+              <rect x="577" y="546" width="14" height="3.5" fill="#0f172a"/>
+              <rect x="577" y="552" width="14" height="2.5" fill="#ca8a04"/>
+              <text x="571" y="548" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="9.5" font-weight="600" text-anchor="end">R3 10R</text>
+              <line x1="584" y1="558" x2="584" y2="568" stroke="#0f172a" stroke-width="2.2"/>
+              <circle cx="584" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- ================= STAGE 3: C4 (100uF) -> R_lpf (1k) -> FILTER & 1.65V BIAS ================= -->
+
+              <!-- Electrolytic Cap C4 (100uF, + left) -->
+              <rect x="660" y="463" width="46" height="26" rx="4" fill="#0f172a" stroke="#020617" stroke-width="1"/>
+              <rect x="694" y="463" width="8" height="26" fill="#cbd5e1"/>
+              <text x="669" y="480" fill="#ffffff" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">+</text>
+              <text x="683" y="455" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">C4 100uF</text>
+              <line x1="706" y1="476" x2="722" y2="476" stroke="#1d4ed8" stroke-width="2.6"/>
+
+              <!-- Resistor R_lpf (1k: Brown, Black, Red, Gold) -->
+              <rect x="722" y="468" width="46" height="16" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+              <rect x="728" y="468" width="4.5" height="16" fill="#78350f"/>
+              <rect x="736" y="468" width="4.5" height="16" fill="#0f172a"/>
+              <rect x="744" y="468" width="4.5" height="16" fill="#dc2626"/>
+              <rect x="758" y="468" width="3.5" height="16" fill="#ca8a04"/>
+              <text x="745" y="455" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="middle">R_lpf 1k</text>
+
+              <!-- Signal Junction J_ADC at (784, 476) to (836, 476) -->
+              <line x1="768" y1="476" x2="836" y2="476" stroke="#1d4ed8" stroke-width="2.6"/>
+              <circle cx="784" cy="476" r="4" fill="#1d4ed8"/>
+              <circle cx="836" cy="476" r="4" fill="#1d4ed8"/>
+
+              <!-- R_bias1 (10k) Up from (784, 476) to +3.3V Rail (706, 184) -->
+              <line x1="784" y1="476" x2="784" y2="434" stroke="#ea580c" stroke-width="2.4"/>
+              <rect x="776" y="382" width="16" height="52" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+              <rect x="776" y="389" width="16" height="5" fill="#78350f"/>
+              <rect x="776" y="398" width="16" height="5" fill="#0f172a"/>
+              <rect x="776" y="407" width="16" height="5" fill="#ea580c"/>
+              <rect x="776" y="422" width="16" height="4" fill="#ca8a04"/>
+              <text x="768" y="412" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600" text-anchor="end">R_bias1 10k</text>
+              <polyline points="784,382 784,324 706,324 706,184" fill="none" stroke="#ea580c" stroke-width="2.4"/>
+              <circle cx="706" cy="184" r="4" fill="#ea580c"/>
+
+              <!-- C_lpf (100nF) Down from (784, 476) to GND (784, 568) -->
+              <line x1="784" y1="476" x2="784" y2="506" stroke="#1d4ed8" stroke-width="2.4"/>
+              <circle cx="784" cy="519" r="13" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+              <text x="784" y="523" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">104</text>
+              <text x="766" y="523" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600" text-anchor="end">C_lpf 100nF</text>
+              <line x1="784" y1="532" x2="784" y2="568" stroke="#0f172a" stroke-width="2.4"/>
+              <circle cx="784" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- R_bias2 (10k) Down from (836, 476) to GND (836, 568) -->
+              <line x1="836" y1="476" x2="836" y2="496" stroke="#1d4ed8" stroke-width="2.4"/>
+              <rect x="828" y="496" width="16" height="52" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+              <rect x="828" y="503" width="16" height="5" fill="#78350f"/>
+              <rect x="828" y="512" width="16" height="5" fill="#0f172a"/>
+              <rect x="828" y="521" width="16" height="5" fill="#ea580c"/>
+              <rect x="828" y="536" width="16" height="4" fill="#ca8a04"/>
+              <text x="852" y="524" fill="#0f172a" font-family="IBM Plex Sans, sans-serif" font-size="10.5" font-weight="600">R_bias2 10k</text>
+              <line x1="836" y1="548" x2="836" y2="568" stroke="#0f172a" stroke-width="2.4"/>
+              <circle cx="836" cy="568" r="3.5" fill="#0f172a"/>
+
+              <!-- Output Wire from J_ADC (836, 476) UP to ESP32 D34 (764, 236) -->
+              <polyline points="836,476 836,286 732,286 732,236 760,236" fill="none" stroke="#1d4ed8" stroke-width="2.8"/>
+              <text x="850" y="376" fill="#1d4ed8" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700">1.65V Centered</text>
+              <text x="850" y="392" fill="#1d4ed8" font-family="IBM Plex Sans, sans-serif" font-size="11" font-weight="700">Audio -&gt; GPIO 34</text>
             </svg>
           </div>
 
@@ -998,7 +1242,7 @@
                 <tr>
                   <td><strong>Stage 1</strong></td>
                   <td>MAX4466 <code>OUT</code></td>
-                  <td><code>C1 (0.1uF)</code> -&gt; <code>10k (R_div1)</code> -&gt; LM386 Pin 3</td>
+                  <td><code>C1 (100nF)</code> -&gt; <code>10k (R_div1)</code> -&gt; LM386 Pin 3</td>
                   <td>Also add <code>10k (R_div2)</code> from Pin 3 to <code>GND</code></td>
                 </tr>
                 <tr>
@@ -1034,7 +1278,7 @@
                 <tr>
                   <td><strong>Stage 3</strong></td>
                   <td>ESP32 <code>GPIO 34</code></td>
-                  <td><code>C_lpf (0.1uF)</code> to <code>GND</code>, <code>10k</code> to <code>3.3V</code>, <code>10k</code> to <code>GND</code></td>
+                  <td><code>C_lpf (100nF)</code> to <code>GND</code>, <code>10k</code> to <code>3.3V</code>, <code>10k</code> to <code>GND</code></td>
                   <td>Low-pass filter &amp; <code>1.65V</code> center bias</td>
                 </tr>
               </tbody>
